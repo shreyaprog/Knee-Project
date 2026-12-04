@@ -1,0 +1,15 @@
+# Optional medical imaging, metadata, correspondence, and notebook dependencies
+SimpleITK>=2.3.0
+pydicom>=2.4.0
+openpyxl>=3.1.0
+pycpd>=2.0.0
+jupyter>=1.0.0
+
+# Optional Kaggle download helpers (not required if dataset is downloaded manually)
+kaggle>=1.6.0
+kagglehub>=0.2.0
+
+# Note: TIGRE (Tomographic Iterative GPU-based Reconstruction Toolbox) is optional
+# and typically requires CUDA and platform-specific compilation.
+# The pipeline includes a pure CPU NumPy/SciPy ray-casting DRR fallback and does
+# not require TIGRE.
