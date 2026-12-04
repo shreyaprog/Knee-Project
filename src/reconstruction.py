@@ -43,7 +43,7 @@ from src.image_processing import (
     normalize_intensity,
     preprocess_xray,
 )
-from src.mesh_utils import transform_mesh
+from src.mesh_utils import transform_mesh, voxelize_meshes
 from src.ssm import StatisticalShapeModel
 
 logger = logging.getLogger(__name__)
@@ -208,7 +208,8 @@ class KneeReconstructor:
             if ap_geometry is None:
                 raise ValueError("ap_geometry must be provided whenever ap_image is supplied.")
             raw_ap = ap_image.original if isinstance(ap_image, ProcessedXRay) else ap_image
-            targets["AP"] = preprocess_xray(raw_ap, config=phase_img_cfg)
+            ap_roi = ap_image.roi_box if isinstance(ap_image, ProcessedXRay) else None
+            targets["AP"] = preprocess_xray(raw_ap, config=phase_img_cfg, roi_box=ap_roi)
             geoms["AP"] = ap_geometry.with_resolution(width=drr_size[0], height=drr_size[1])
             if not ap_geometry.config.is_calibrated:
                 warnings.append(
@@ -219,7 +220,8 @@ class KneeReconstructor:
             if lateral_geometry is None:
                 raise ValueError("lateral_geometry must be provided whenever lateral_image is supplied.")
             raw_lat = lateral_image.original if isinstance(lateral_image, ProcessedXRay) else lateral_image
-            targets["Lateral"] = preprocess_xray(raw_lat, config=phase_img_cfg)
+            lat_roi = lateral_image.roi_box if isinstance(lateral_image, ProcessedXRay) else None
+            targets["Lateral"] = preprocess_xray(raw_lat, config=phase_img_cfg, roi_box=lat_roi)
             geoms["Lateral"] = lateral_geometry.with_resolution(width=drr_size[0], height=drr_size[1])
             if not lateral_geometry.config.is_calibrated:
                 warnings.append(
@@ -444,14 +446,20 @@ class KneeReconstructor:
             )
             meshes_dict = self._synthesize_posed_meshes(bone_names, poses, coeffs)
             mesh_list = [meshes_dict[b] for b in bone_names]
+            vol = voxelize_meshes(
+                meshes=mesh_list,
+                spacing_mm=voxel_spacing_mm,
+                padding_mm=self.drr_config.volume_padding_mm,
+                bone_attenuations=[self.drr_config.bone_attenuation] * len(mesh_list),
+                background_attenuation=self.drr_config.background_attenuation,
+            )
 
             view_losses: Dict[str, Dict[str, float]] = {}
             total_img_loss = 0.0
             for vname, geom in geoms.items():
-                drr_res = self.renderer.render_meshes(
-                    mesh_list,
+                drr_res = self.renderer.render_volume(
+                    vol,
                     geom,
-                    voxel_spacing_mm=voxel_spacing_mm,
                     ray_step_mm=max(voxel_spacing_mm),
                 )
                 vl = self._compute_view_loss(drr_res.image, targets[vname], weights, blur_sigma)
@@ -647,16 +655,49 @@ class KneeReconstructor:
         final_drrs: Dict[str, DRRResult] = {}
         final_targets: Dict[str, ProcessedXRay] = {}
         mesh_list = [final_meshes[b] for b in bone_names]
+        final_vol = voxelize_meshes(
+            meshes=mesh_list,
+            spacing_mm=self.drr_config.voxel_spacing_mm,
+            padding_mm=self.drr_config.volume_padding_mm,
+            bone_attenuations=[self.drr_config.bone_attenuation] * len(mesh_list),
+            background_attenuation=self.drr_config.background_attenuation,
+        )
         if ap_image is not None and ap_geometry is not None:
-            final_drrs["AP"] = self.renderer.render_meshes(mesh_list, ap_geometry)
+            final_drrs["AP"] = self.renderer.render_volume(final_vol, ap_geometry)
             raw_ap = ap_image.original if isinstance(ap_image, ProcessedXRay) else ap_image
-            ap_cfg = ImageProcessingConfig(target_size=(ap_geometry.height, ap_geometry.width))
-            final_targets["AP"] = preprocess_xray(raw_ap, config=ap_cfg)
+            ap_roi = ap_image.roi_box if isinstance(ap_image, ProcessedXRay) else None
+            ap_cfg = ImageProcessingConfig(
+                target_size=(ap_geometry.height, ap_geometry.width),
+                clahe_clip_limit=self.img_config.clahe_clip_limit,
+                clahe_tile_grid_size=self.img_config.clahe_tile_grid_size,
+                denoise_method=self.img_config.denoise_method,
+                gaussian_sigma=self.img_config.gaussian_sigma,
+                median_kernel_size=self.img_config.median_kernel_size,
+                canny_low_threshold=self.img_config.canny_low_threshold,
+                canny_high_threshold=self.img_config.canny_high_threshold,
+                canny_auto=self.img_config.canny_auto,
+                morph_kernel_size=self.img_config.morph_kernel_size,
+                min_contour_points=self.img_config.min_contour_points,
+            )
+            final_targets["AP"] = preprocess_xray(raw_ap, config=ap_cfg, roi_box=ap_roi)
         if lateral_image is not None and lateral_geometry is not None:
-            final_drrs["Lateral"] = self.renderer.render_meshes(mesh_list, lateral_geometry)
+            final_drrs["Lateral"] = self.renderer.render_volume(final_vol, lateral_geometry)
             raw_lat = lateral_image.original if isinstance(lateral_image, ProcessedXRay) else lateral_image
-            lat_cfg = ImageProcessingConfig(target_size=(lateral_geometry.height, lateral_geometry.width))
-            final_targets["Lateral"] = preprocess_xray(raw_lat, config=lat_cfg)
+            lat_roi = lateral_image.roi_box if isinstance(lateral_image, ProcessedXRay) else None
+            lat_cfg = ImageProcessingConfig(
+                target_size=(lateral_geometry.height, lateral_geometry.width),
+                clahe_clip_limit=self.img_config.clahe_clip_limit,
+                clahe_tile_grid_size=self.img_config.clahe_tile_grid_size,
+                denoise_method=self.img_config.denoise_method,
+                gaussian_sigma=self.img_config.gaussian_sigma,
+                median_kernel_size=self.img_config.median_kernel_size,
+                canny_low_threshold=self.img_config.canny_low_threshold,
+                canny_high_threshold=self.img_config.canny_high_threshold,
+                canny_auto=self.img_config.canny_auto,
+                morph_kernel_size=self.img_config.morph_kernel_size,
+                min_contour_points=self.img_config.min_contour_points,
+            )
+            final_targets["Lateral"] = preprocess_xray(raw_lat, config=lat_cfg, roi_box=lat_roi)
 
         return ReconstructionResult(
             reconstructed_meshes=final_meshes,

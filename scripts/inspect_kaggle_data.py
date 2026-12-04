@@ -107,11 +107,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     cfg = PipelineConfig()
-    logger = setup_logging(
+    setup_logging(
         level=args.log_level,
         log_file=cfg.paths.logs_dir / "inspect_kaggle_data.log",
-        logger_name="inspect_kaggle_data",
+        logger_name=None,
     )
+    logger = logging.getLogger("inspect_kaggle_data")
 
     data_dir: Path = args.data_dir
     if args.download and (not data_dir.exists() or not any(data_dir.iterdir())):
@@ -147,14 +148,20 @@ def main() -> int:
         seed=args.seed,
     )
 
-    logger.info("Total files discovered : %d", summary["total_files_discovered"])
-    logger.info("Valid images           : %d", summary["valid_images"])
-    logger.info("Invalid images         : %d", summary["invalid_images"])
-    logger.info("K&L distribution       : %s", summary["kl_grade_distribution"])
-    logger.info("Expert annotations     : %s", summary["expert_annotation_counts"])
-    logger.info("Exact duplicate groups : %d", summary["duplicate_summary"]["exact_duplicate_groups"])
-    logger.info("Summary JSON saved to  : %s", json_path)
-    logger.info("Records CSV saved to   : %s", csv_path)
+    logger.info("Total files discovered     : %d", summary["total_files_discovered"])
+    logger.info("Valid images               : %d", summary["valid_images"])
+    logger.info("Invalid images             : %d", summary["invalid_images"])
+    logger.info("Dimensions distribution    : %s", summary["dimensions_distribution"])
+    logger.info("Bit-depth distribution     : %s", summary["bit_depth_distribution"])
+    logger.info("Intensity statistics       : %s", summary["intensity_statistics"])
+    logger.info("K&L distribution           : %s", summary["kl_grade_distribution"])
+    logger.info("Expert annotations         : %s", summary["expert_annotation_counts"])
+    logger.info("Missing K&L annotations    : %d", summary["missing_kl_annotations"])
+    logger.info("Inconsistent labels        : %d", summary["inconsistent_label_count"])
+    logger.info("Exact duplicate groups     : %d", summary["duplicate_summary"]["exact_duplicate_groups"])
+    logger.info("Perceptual duplicate groups: %d", summary["duplicate_summary"]["perceptual_duplicate_groups"])
+    logger.info("Summary JSON saved to      : %s", json_path)
+    logger.info("Records CSV saved to       : %s", csv_path)
     if saved_grid:
         logger.info("Preview grid saved to  : %s", saved_grid)
     else:

@@ -138,3 +138,29 @@ def test_two_phase_pose_and_shape_reconstruction_reduces_loss() -> None:
     # AP-only mode must flag underconstrained
     ap_only = rec.reconstruct(ap_image=ap_target, ap_geometry=ap_geom)
     assert ap_only.is_underconstrained is True
+
+
+def test_roi_box_preserved_during_reconstruction() -> None:
+    from src.image_processing import preprocess_xray
+
+    ssm = _build_small_femur_ssm()
+    rec = KneeReconstructor(
+        femur_ssm=ssm,
+        opt_config=OptimizationConfig(
+            phase1_max_iter=1,
+            phase1_n_modes=1,
+            phase1_drr_size=(32, 32),
+            phase2_max_iter=1,
+            phase2_n_modes=1,
+            phase2_drr_size=(32, 32),
+        ),
+    )
+    img = np.zeros((100, 100), dtype=np.float32)
+    img[20:80, 30:70] = 200.0
+    roi = (15, 25, 85, 75)
+    proc = preprocess_xray(img, config=ImageProcessingConfig(target_size=(48, 48)), roi_box=roi)
+    ap_geom = ProjectionGeometry(
+        ProjectionViewConfig(view_name="AP", image_width=48, image_height=48, pixel_spacing_mm=(4.0, 4.0))
+    )
+    res = rec.reconstruct(ap_image=proc, ap_geometry=ap_geom)
+    assert res.target_features["AP"].roi_box == roi

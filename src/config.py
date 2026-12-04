@@ -258,6 +258,32 @@ class PipelineConfig:
             cfg.random_seed = int(data["random_seed"])
         if "log_level" in data:
             cfg.log_level = str(data["log_level"])
+        for section, target in (
+            ("ssm", cfg.ssm),
+            ("drr", cfg.drr),
+            ("image_processing", cfg.image_processing),
+            ("ap_view", cfg.ap_view),
+            ("lateral_view", cfg.lateral_view),
+        ):
+            if isinstance(data.get(section), dict):
+                for k, v in data[section].items():
+                    if hasattr(target, k):
+                        cur = getattr(target, k)
+                        setattr(target, k, tuple(v) if isinstance(cur, tuple) and isinstance(v, list) else v)
+        if isinstance(data.get("optimization"), dict):
+            opt_data = data["optimization"]
+            for k, v in opt_data.items():
+                if k in ("phase1_weights", "phase2_weights") and isinstance(v, dict):
+                    w_obj = getattr(cfg.optimization, k)
+                    for wk, wv in v.items():
+                        if hasattr(w_obj, wk):
+                            setattr(w_obj, wk, float(wv))
+                elif hasattr(cfg.optimization, k):
+                    cur = getattr(cfg.optimization, k)
+                    if isinstance(cur, tuple) and isinstance(v, list):
+                        setattr(cfg.optimization, k, tuple(tuple(x) if isinstance(x, list) else x for x in v))
+                    else:
+                        setattr(cfg.optimization, k, v)
         return cfg
 
 

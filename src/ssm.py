@@ -355,6 +355,8 @@ def generalized_procrustes_analysis(
         anchor_mat, _ = compute_rigid_alignment_kabsch(new_mean, reference, allow_scaling=False)
         new_mean = (new_mean @ anchor_mat[:3, :3].T) + anchor_mat[:3, 3]
         new_aligned = (new_aligned @ anchor_mat[:3, :3].T) + anchor_mat[:3, 3]
+        for i in range(m_shapes):
+            transforms[i] = anchor_mat @ transforms[i]
 
         rms_change = float(np.sqrt(np.mean(np.sum((new_mean - mean_shape) ** 2, axis=1))))
         rms_history.append(rms_change)

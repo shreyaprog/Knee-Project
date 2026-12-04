@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -38,7 +39,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.config import PipelineConfig, ProjectionViewConfig, setup_logging
 from src.drr import DRRRenderer, ProjectionGeometry
 from src.image_processing import load_grayscale_image, preprocess_xray
-from src.mesh_utils import save_mesh
+from src.mesh_utils import save_mesh, voxelize_meshes
 from src.reconstruction import BonePose, KneeReconstructor
 from src.ssm import StatisticalShapeModel
 from src.visualization import (
@@ -84,6 +85,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--sod", type=float, default=750.0, help="Source-to-isocenter distance (mm).")
     parser.add_argument("--calibrated", action="store_true", help="Mark supplied projection geometry as calibrated.")
     parser.add_argument("--auto-roi", action="store_true", help="Apply heuristic knee ROI crop before preprocessing.")
+    parser.add_argument(
+        "--roi",
+        type=int,
+        nargs=4,
+        default=None,
+        metavar=("Y0", "X0", "Y1", "X1"),
+        help="Optional manual ROI crop box (y0 x0 y1 x1) in pixels.",
+    )
     parser.add_argument("--phase1-iter", type=int, default=25)
     parser.add_argument("--phase2-iter", type=int, default=35)
     parser.add_argument("--interactive-3d", action="store_true", help="Open interactive PyVista 3D viewer.")
@@ -94,11 +103,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     cfg = PipelineConfig()
-    logger = setup_logging(
+    setup_logging(
         level=args.log_level,
         log_file=cfg.paths.logs_dir / "reconstruct.log",
-        logger_name="reconstruct",
+        logger_name=None,
     )
+    logger = logging.getLogger("reconstruct")
 
     ap_path: Optional[Path] = args.ap_image
     lat_path: Optional[Path] = args.lateral_image
@@ -158,9 +168,18 @@ def main() -> int:
     ap_raw = load_grayscale_image(ap_path) if ap_path is not None else None
     lat_raw = load_grayscale_image(lat_path) if lat_path is not None else None
 
-    # Optional auto ROI preprocessing check
-    ap_input = preprocess_xray(ap_raw, config=cfg.image_processing, auto_roi=args.auto_roi) if ap_raw is not None else None
-    lat_input = preprocess_xray(lat_raw, config=cfg.image_processing, auto_roi=args.auto_roi) if lat_raw is not None else None
+    # Optional manual or auto ROI preprocessing check
+    roi_tuple = tuple(int(v) for v in args.roi) if args.roi is not None else None
+    ap_input = (
+        preprocess_xray(ap_raw, config=cfg.image_processing, roi_box=roi_tuple, auto_roi=args.auto_roi)
+        if ap_raw is not None
+        else None
+    )
+    lat_input = (
+        preprocess_xray(lat_raw, config=cfg.image_processing, roi_box=roi_tuple, auto_roi=args.auto_roi)
+        if lat_raw is not None
+        else None
+    )
 
     cfg.optimization.phase1_max_iter = int(args.phase1_iter)
     cfg.optimization.phase2_max_iter = int(args.phase2_iter)
@@ -183,11 +202,18 @@ def main() -> int:
         tc = tibia_ssm.mean_anatomical_centroid
         init_meshes.append(_tf_mesh(tibia_ssm.get_mean_mesh(), translation_mm=tc))
     renderer = DRRRenderer(cfg.drr)
+    init_vol = voxelize_meshes(
+        meshes=init_meshes,
+        spacing_mm=cfg.drr.voxel_spacing_mm,
+        padding_mm=cfg.drr.volume_padding_mm,
+        bone_attenuations=[cfg.drr.bone_attenuation] * len(init_meshes),
+        background_attenuation=cfg.drr.background_attenuation,
+    )
     init_drrs: Dict[str, np.ndarray] = {}
     if ap_geom is not None:
-        init_drrs["AP"] = renderer.render_meshes(init_meshes, ap_geom).image
+        init_drrs["AP"] = renderer.render_volume(init_vol, ap_geom).image
     if lat_geom is not None:
-        init_drrs["Lateral"] = renderer.render_meshes(init_meshes, lat_geom).image
+        init_drrs["Lateral"] = renderer.render_volume(init_vol, lat_geom).image
 
     logger.info("Running two-phase 2D-3D reconstruction (bone=%s)...", args.bone)
     result = reconstructor.reconstruct(
@@ -248,6 +274,11 @@ def main() -> int:
         "is_underconstrained": result.is_underconstrained,
         "ap_calibrated": bool(ap_geom.config.is_calibrated) if ap_geom else None,
         "lateral_calibrated": bool(lat_geom.config.is_calibrated) if lat_geom else None,
+        "roi_boxes": {
+            vname: list(feat.roi_box)
+            for vname, feat in result.target_features.items()
+            if feat.roi_box is not None
+        },
         "final_loss": result.final_loss,
         "warnings": result.warnings,
         "reconstructed_meshes": mesh_paths,
