@@ -8,6 +8,47 @@ A modular Python research prototype for subject-specific 3D femur and tibia reco
 
 ## 1. Project Overview & Research Motivation
 
+## KneeVision 3D local web application
+
+The repository now includes a React + TypeScript/Vite research dashboard and a FastAPI adapter around the existing CLI pipeline. The adapter calls `scripts/reconstruct.py`; it does not replace the mathematical implementation.
+
+### Integration map
+
+| Application feature | Existing implementation / adapter |
+| --- | --- |
+| X-ray loading and preprocessing | `src/image_processing.py` (`load_grayscale_image`, `preprocess_xray`), invoked by `scripts/reconstruct.py` |
+| Trained SSM loading | `src/ssm.py` (`StatisticalShapeModel.load`), models in `data/models/` |
+| 2D–3D registration and DRR | `src/reconstruction.py` (`KneeReconstructor.reconstruct`), `src/drr.py` |
+| Mesh outputs and export | `src/mesh_utils.py` (`save_mesh`); CLI writes STL; API exports matching PLY |
+| Geometric summaries | `src/evaluation.py` (`compute_geometric_measurements`) |
+| API/jobs/downloads/PDF | `api.py`; subprocess adapter, job status, session history, generated report |
+| Interactive mesh viewer | `web/src/App.tsx`; Three.js STLLoader via React Three Fiber |
+
+### Start locally on Windows
+
+Install Python 3.11 and Node.js (npm), then from PowerShell run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\start_kneevision.ps1
+```
+
+The first run creates `.kneevision-venv`, installs `requirements.txt`, installs the frontend dependencies, starts the local API and Vite development server, and opens `http://127.0.0.1:5173`. To launch the services manually in separate terminals:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+cd web
+npm install
+npm run dev
+```
+
+API documentation is available at `http://127.0.0.1:8000/docs`. Uploaded images are retained under `outputs/web_uploads/`; reconstruction artifacts are stored in `outputs/reconstructions/<session-id>/`. The dashboard reports only sessions found in this directory.
+
+The UI accepts PNG, JPG/JPEG, and TIFF AP and/or lateral images. DICOM is not exposed by the web adapter. The web workflow uses the CLI's automatic ROI heuristic; interactive ROI coordinates are not yet supported by that CLI adapter. Optimization is run synchronously in a background job, and the API status changes to complete only after meshes, metadata, and measurements are written. STL geometry comes from the reconstruction result; the Three.js viewer does not use stock models. The existing SSM files and procedural reference meshes are research/synthetic artifacts; consult their training provenance before interpreting output as population-derived. Default projection geometry is assumed and uncalibrated. AP-only results are underconstrained. Geometric summaries are not validated anatomical measurements and the software is not for clinical use.
+
+The existing pytest suite remains the project's regression suite. The local `.venv` checked while integrating this web layer is broken because its configured Python 3.11 base installation is absent; the launcher therefore creates an isolated `.kneevision-venv` instead of modifying or deleting `.venv`.
+
 CT and MRI provide high-resolution 3D bone morphology for orthopedic planning and biomechanical modeling, but they incur higher radiation dose, cost, and limited availability compared with standard planar X-rays. Reconstructing patient-specific 3D bone geometry from one or two planar radiographs is an ill-posed inverse problem that can be regularized using a **3D Statistical Shape Model (SSM)** learned from a population of 3D bone meshes.
 
 ### Reference Literature
