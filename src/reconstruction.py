@@ -35,6 +35,7 @@ from src.config import (
     LossWeightsConfig,
     OptimizationConfig,
 )
+from src.coordinate_frames import ModelToProjectionTransform
 from src.drr import DRRRenderer, DRRResult, ProjectionGeometry
 from src.image_processing import (
     ProcessedXRay,
@@ -159,6 +160,7 @@ class KneeReconstructor:
         drr_config: Optional[DRRConfig] = None,
         img_config: Optional[ImageProcessingConfig] = None,
         opt_config: Optional[OptimizationConfig] = None,
+        model_to_projection_transform: Optional[ModelToProjectionTransform] = None,
     ) -> None:
         if femur_ssm is None and tibia_ssm is None:
             raise ValueError("At least one SSM (femur_ssm or tibia_ssm) must be provided.")
@@ -172,6 +174,7 @@ class KneeReconstructor:
         self.drr_config = drr_config or DRRConfig()
         self.img_config = img_config or ImageProcessingConfig()
         self.opt_config = opt_config or OptimizationConfig()
+        self.model_to_projection_transform = model_to_projection_transform
         self.renderer = DRRRenderer(self.drr_config)
 
     def _prepare_target_views(
@@ -395,6 +398,8 @@ class KneeReconstructor:
         meshes: Dict[str, trimesh.Trimesh] = {}
         for bone in bone_names:
             base = self.ssms[bone].synthesize_mesh(coeffs[bone], clamp=True)
+            if self.model_to_projection_transform is not None:
+                base = self.model_to_projection_transform.transform_mesh(base)
             pose = poses[bone]
             meshes[bone] = transform_mesh(
                 base,
@@ -574,12 +579,31 @@ class KneeReconstructor:
     ) -> ReconstructionResult:
         """Run two-phase coarse-to-fine 2D-3D reconstruction."""
         bone_names = list(self.ssms.keys())
+        mapping_verified = bool(
+            self.model_to_projection_transform
+            and self.model_to_projection_transform.verified_for_physical_projection
+        )
+        unready = [
+            b for b in bone_names
+            if not self.ssms[b].has_verified_physical_frame and not mapping_verified
+        ]
+        if unready:
+            raise ValueError(
+                "Physical X-ray reconstruction requires verified millimetre units and anatomical axes; "
+                f"coordinate frame is unverified for: {', '.join(unready)}."
+            )
         poses_init: Dict[str, BonePose] = {}
         for b in bone_names:
             if initial_poses and b in initial_poses:
                 poses_init[b] = initial_poses[b]
             else:
-                c = self.ssms[b].mean_anatomical_centroid
+                # When a model-to-world mapping is configured, its translation
+                # is already part of the synthesized mesh coordinates.
+                c = (
+                    np.zeros(3, dtype=np.float64)
+                    if self.model_to_projection_transform is not None
+                    else self.ssms[b].mean_anatomical_centroid
+                )
                 poses_init[b] = BonePose(translation_mm=(float(c[0]), float(c[1]), float(c[2])))
         coeffs_init: Dict[str, np.ndarray] = {
             b: (

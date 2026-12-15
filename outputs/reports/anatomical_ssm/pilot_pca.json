@@ -1,0 +1,42 @@
+{
+  "femur": {
+    "pilot": {
+      "bone": "femur",
+      "n": 5,
+      "gpa_iterations": 3,
+      "gpa_converged": true,
+      "num_modes": 4,
+      "k95": 2,
+      "cum_variance_k95": 0.9549794906311161,
+      "in_sample_reconstruction_rmse_native_units": [
+        31.529236365545017,
+        26.343331497252212,
+        29.131576417477465,
+        24.57933919544785,
+        30.9329366418801
+      ],
+      "mean_in_sample_rmse": 28.50328402352053,
+      "max_in_sample_rmse": 31.529236365545017
+    }
+  },
+  "tibia": {
+    "pilot": {
+      "bone": "tibia",
+      "n": 5,
+      "gpa_iterations": 3,
+      "gpa_converged": true,
+      "num_modes": 4,
+      "k95": 3,
+      "cum_variance_k95": 0.9732194123043817,
+      "in_sample_reconstruction_rmse_native_units": [
+        34.691701407533614,
+        33.72620924682566,
+        33.91392413007269,
+        33.71321794992422,
+        34.688215127099134
+      ],
+      "mean_in_sample_rmse": 34.146653572291065,
+      "max_in_sample_rmse": 34.691701407533614
+    }
+  }
+}

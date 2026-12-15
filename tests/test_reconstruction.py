@@ -72,6 +72,24 @@ def test_parameter_packing_bounds_and_invalid_inputs() -> None:
         raise AssertionError("Expected ValueError when no SSM is supplied.")
 
 
+def test_reconstruction_refuses_unverified_physical_coordinate_frame() -> None:
+    ssm = _build_small_femur_ssm()
+    ssm.coordinate_system = {
+        "name": "DU registered coordinate frame",
+        "units": "unknown",
+        "axes": "unverified",
+        "units_verified": False,
+        "axes_verified": False,
+    }
+    rec = KneeReconstructor(femur_ssm=ssm)
+    try:
+        rec.reconstruct()
+    except ValueError as exc:
+        assert "requires verified millimetre units and anatomical axes" in str(exc)
+    else:
+        raise AssertionError("Expected physical reconstruction to reject an unverified coordinate frame.")
+
+
 def test_two_phase_pose_and_shape_reconstruction_reduces_loss() -> None:
     ssm = _build_small_femur_ssm()
     gt_b = np.array([0.4 * np.sqrt(ssm.eigenvalues[0])])

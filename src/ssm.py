@@ -441,6 +441,18 @@ class StatisticalShapeModel:
         return int(self.components.shape[1])
 
     @property
+    def has_verified_physical_frame(self) -> bool:
+        """Whether this model declares the mm/world frame required by DRR projection."""
+        units_verified = self.coordinate_system.get("units") == "mm" and (
+            self.coordinate_system.get("units_verified") is True
+            or self.coordinate_system.get("name") == "Anatomical_XYZ_RightHanded"
+        )
+        axes_verified = self.coordinate_system.get("axes_verified") is True or (
+            self.coordinate_system.get("name") == "Anatomical_XYZ_RightHanded"
+        )
+        return bool(units_verified and axes_verified)
+
+    @property
     def cumulative_variance_ratio(self) -> np.ndarray:
         return np.cumsum(self.explained_variance_ratio)
 
@@ -579,6 +591,7 @@ class StatisticalShapeModel:
         max_modes: Optional[int] = None,
         coeff_sigma_bound: float = 3.0,
         training_metadata: Optional[Dict[str, Any]] = None,
+        coordinate_system: Optional[Dict[str, Any]] = None,
     ) -> Tuple["StatisticalShapeModel", GPAResult]:
         """Run GPA and SVD-PCA on corresponded shape array (M, N, 3)."""
         mean_anatomical_centroid = np.mean(np.asarray(corresponded_shapes, dtype=np.float64), axis=(0, 1))
@@ -640,6 +653,7 @@ class StatisticalShapeModel:
             coeff_sigma_bound=coeff_sigma_bound,
             mean_anatomical_centroid=mean_anatomical_centroid,
             training_metadata=meta,
+            coordinate_system=coordinate_system,
         )
         return ssm, gpa
 

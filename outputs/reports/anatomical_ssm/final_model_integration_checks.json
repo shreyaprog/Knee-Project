@@ -1,0 +1,28 @@
+{
+  "femur": {
+    "loader": "OK",
+    "mean_valid_finite": true,
+    "mean_mesh_is_watertight": true,
+    "mean_mesh_winding_consistent": true,
+    "mean_mesh_degenerate_faces": 0,
+    "components": 1,
+    "surface_node_ids_match": true,
+    "connectivity_ids_match": true,
+    "candidate_metadata_num_modes_retained": 8,
+    "actual_modes": 8,
+    "frame_ready": false
+  },
+  "tibia": {
+    "loader": "OK",
+    "mean_valid_finite": true,
+    "mean_mesh_is_watertight": true,
+    "mean_mesh_winding_consistent": true,
+    "mean_mesh_degenerate_faces": 0,
+    "components": 1,
+    "surface_node_ids_match": true,
+    "connectivity_ids_match": true,
+    "candidate_metadata_num_modes_retained": 15,
+    "actual_modes": 15,
+    "frame_ready": false
+  }
+}

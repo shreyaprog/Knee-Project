@@ -37,6 +37,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import PipelineConfig, ProjectionViewConfig, setup_logging
+from src.coordinate_frames import transform_from_dict
 from src.drr import DRRRenderer, ProjectionGeometry
 from src.image_processing import load_grayscale_image, preprocess_xray
 from src.mesh_utils import save_mesh, voxelize_meshes
@@ -79,6 +80,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tibia-ssm", type=Path, default=Path("data/models/tibia_ssm.npz"))
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--geometry-json", type=Path, default=None, help="Optional JSON specifying calibrated projection geometry.")
+    parser.add_argument("--model-frame-json", type=Path, default=None, help="Optional verified mapping from model coordinates into projection-world mm; applies identically to both bones.")
     parser.add_argument("--projection-type", type=str, default="perspective", choices=["perspective", "parallel"])
     parser.add_argument("--pixel-spacing", type=float, nargs=2, default=None, help="Detector pixel spacing (sx sy) in mm.")
     parser.add_argument("--sid", type=float, default=1000.0, help="Source-to-detector distance (mm).")
@@ -132,6 +134,26 @@ def main() -> int:
         if args.bone in ("tibia", "both")
         else None
     )
+
+    model_frame = None
+    if args.model_frame_json is not None:
+        if not args.model_frame_json.is_file():
+            logger.error("Model frame JSON not found: %s", args.model_frame_json)
+            return 1
+        with args.model_frame_json.open("r", encoding="utf-8") as f:
+            model_frame = transform_from_dict(json.load(f))
+        if not model_frame.verified_for_physical_projection:
+            logger.error("Model frame mapping lacks explicit unit/axis verification evidence.")
+            return 2
+
+    for model in (femur_ssm, tibia_ssm):
+        if model is not None and not model.has_verified_physical_frame and model_frame is None:
+            logger.error(
+                "Cannot run physical X-ray reconstruction with %s SSM: coordinate units/axes are not verified for the mm anatomical projection frame (%s).",
+                model.bone_name,
+                model.coordinate_system,
+            )
+            return 2
 
     # Configure explicit projection geometry (never silently claim calibration)
     geom_json: Dict[str, Any] = {}
@@ -190,17 +212,28 @@ def main() -> int:
         drr_config=cfg.drr,
         img_config=cfg.image_processing,
         opt_config=cfg.optimization,
+        model_to_projection_transform=model_frame,
     )
 
     # Render initial (pre-optimization) DRRs at default anatomical centroids
     from src.mesh_utils import transform_mesh as _tf_mesh
     init_meshes = []
     if femur_ssm is not None:
-        fc = femur_ssm.mean_anatomical_centroid
-        init_meshes.append(_tf_mesh(femur_ssm.get_mean_mesh(), translation_mm=fc))
+        fm = femur_ssm.get_mean_mesh()
+        if model_frame is not None:
+            fm = model_frame.transform_mesh(fm)
+            fc = (0.0, 0.0, 0.0)
+        else:
+            fc = femur_ssm.mean_anatomical_centroid
+        init_meshes.append(_tf_mesh(fm, translation_mm=fc))
     if tibia_ssm is not None:
-        tc = tibia_ssm.mean_anatomical_centroid
-        init_meshes.append(_tf_mesh(tibia_ssm.get_mean_mesh(), translation_mm=tc))
+        tm = tibia_ssm.get_mean_mesh()
+        if model_frame is not None:
+            tm = model_frame.transform_mesh(tm)
+            tc = (0.0, 0.0, 0.0)
+        else:
+            tc = tibia_ssm.mean_anatomical_centroid
+        init_meshes.append(_tf_mesh(tm, translation_mm=tc))
     renderer = DRRRenderer(cfg.drr)
     init_vol = voxelize_meshes(
         meshes=init_meshes,
@@ -267,6 +300,13 @@ def main() -> int:
         interactive=args.interactive_3d,
     )
 
+    models_for_run = [model for model in (femur_ssm, tibia_ssm) if model is not None]
+    model_frame_ready = all(model.has_verified_physical_frame for model in models_for_run) or bool(
+        model_frame and model_frame.verified_for_physical_projection
+    )
+    camera_geometry_ready = all(
+        geom.config.is_calibrated for geom in (ap_geom, lat_geom) if geom is not None
+    )
     meta = {
         "bone_mode": args.bone,
         "ap_image": str(ap_path) if ap_path else None,
@@ -274,6 +314,35 @@ def main() -> int:
         "is_underconstrained": result.is_underconstrained,
         "ap_calibrated": bool(ap_geom.config.is_calibrated) if ap_geom else None,
         "lateral_calibrated": bool(lat_geom.config.is_calibrated) if lat_geom else None,
+        "physical_calibration_ready": model_frame_ready and camera_geometry_ready,
+        "reconstruction_scope": (
+            "physically calibrated geometry"
+            if model_frame_ready and camera_geometry_ready
+            else "exploratory registration with unverified model frame or assumed camera geometry"
+        ),
+        "projection_geometry": {
+            view: geom.to_dict()
+            for view, geom in (("AP", ap_geom), ("Lateral", lat_geom))
+            if geom is not None
+        },
+        "model_coordinate_systems": {
+            bone: model.coordinate_system
+            for bone, model in (("femur", femur_ssm), ("tibia", tibia_ssm))
+            if model is not None
+        },
+        "model_to_projection_frame": (
+            {
+                "scale_to_mm": model_frame.scale_to_mm,
+                "rotation": np.asarray(model_frame.rotation, dtype=float).tolist(),
+                "translation_mm": list(model_frame.translation_mm),
+                "source_units": model_frame.source_units,
+                "units_verified": model_frame.units_verified,
+                "axes_verified": model_frame.axes_verified,
+                "verification_evidence": model_frame.verification_evidence,
+            }
+            if model_frame is not None
+            else None
+        ),
         "roi_boxes": {
             vname: list(feat.roi_box)
             for vname, feat in result.target_features.items()

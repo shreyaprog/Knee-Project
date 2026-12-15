@@ -1,0 +1,1188 @@
+{
+  "bone": "tibia",
+  "subject_id": "100369",
+  "node_count": 20300,
+  "surface_node_count": 20296,
+  "unique_surface_coordinate_positions": 20263,
+  "exact_duplicate_coordinate_group_count": 33,
+  "surface_nodes_in_exact_duplicate_groups": 66,
+  "unused_node_count": 4,
+  "unused_nodes_coincident_with_surface": 0,
+  "exact_duplicate_groups_among_unused_nodes": 0,
+  "duplicate_group_size_distribution": {
+    "2": 33
+  },
+  "duplicate_coordinate_groups_original_node_ids": [
+    [
+      18491,
+      18498
+    ],
+    [
+      18810,
+      18828
+    ],
+    [
+      16970,
+      16977
+    ],
+    [
+      11752,
+      11821
+    ],
+    [
+      17599,
+      17601
+    ],
+    [
+      1297,
+      19383
+    ],
+    [
+      1371,
+      19393
+    ],
+    [
+      8111,
+      8123
+    ],
+    [
+      1374,
+      1375
+    ],
+    [
+      10398,
+      11125
+    ],
+    [
+      918,
+      1063
+    ],
+    [
+      60,
+      922
+    ],
+    [
+      4298,
+      5015
+    ],
+    [
+      2763,
+      2768
+    ],
+    [
+      136,
+      137
+    ],
+    [
+      117,
+      3926
+    ],
+    [
+      343,
+      19414
+    ],
+    [
+      2744,
+      6163
+    ],
+    [
+      6172,
+      6173
+    ],
+    [
+      596,
+      597
+    ],
+    [
+      9061,
+      13261
+    ],
+    [
+      6380,
+      6385
+    ],
+    [
+      7290,
+      7291
+    ],
+    [
+      6832,
+      6846
+    ],
+    [
+      6424,
+      6425
+    ],
+    [
+      6410,
+      6743
+    ],
+    [
+      6736,
+      6744
+    ],
+    [
+      6989,
+      7037
+    ],
+    [
+      7519,
+      7688
+    ],
+    [
+      13958,
+      13960
+    ],
+    [
+      15442,
+      15464
+    ],
+    [
+      12809,
+      13945
+    ],
+    [
+      12686,
+      13332
+    ]
+  ],
+  "approximate_pairs_distance_le_1e-4": 0,
+  "approximate_pairs_distance_le_1e-3": 0,
+  "approximate_pairs_at_1e-4_node_ids": [],
+  "exact_zero_area_triangle_count": 66,
+  "exact_zero_area_element_ids": [
+    172,
+    930,
+    968,
+    1365,
+    2220,
+    4951,
+    6981,
+    6986,
+    9036,
+    9038,
+    10720,
+    11512,
+    11945,
+    11949,
+    12039,
+    12067,
+    12795,
+    12796,
+    12799,
+    12801,
+    12870,
+    12873,
+    13025,
+    13044,
+    13339,
+    13360,
+    13922,
+    13966,
+    14139,
+    14744,
+    14754,
+    15553,
+    15596,
+    21433,
+    21435,
+    22966,
+    22984,
+    25832,
+    27234,
+    27241,
+    27277,
+    27287,
+    27851,
+    28377,
+    28378,
+    30371,
+    30374,
+    33454,
+    33455,
+    34715,
+    34747,
+    36469,
+    36490,
+    37235,
+    37236,
+    38489,
+    38492,
+    38509,
+    38510,
+    38552,
+    38553,
+    38583,
+    40114,
+    40115,
+    40117,
+    40118
+  ],
+  "exact_zero_area_element_node_ids_and_causing_groups": [
+    {
+      "element_id": 172,
+      "node_ids": [
+        135,
+        136,
+        137
+      ],
+      "coincident_node_groups": [
+        [
+          136,
+          137
+        ]
+      ]
+    },
+    {
+      "element_id": 930,
+      "node_ids": [
+        596,
+        597,
+        595
+      ],
+      "coincident_node_groups": [
+        [
+          596,
+          597
+        ]
+      ]
+    },
+    {
+      "element_id": 968,
+      "node_ids": [
+        597,
+        596,
+        645
+      ],
+      "coincident_node_groups": [
+        [
+          596,
+          597
+        ]
+      ]
+    },
+    {
+      "element_id": 1365,
+      "node_ids": [
+        137,
+        136,
+        339
+      ],
+      "coincident_node_groups": [
+        [
+          136,
+          137
+        ]
+      ]
+    },
+    {
+      "element_id": 2220,
+      "node_ids": [
+        1374,
+        1375,
+        1386
+      ],
+      "coincident_node_groups": [
+        [
+          1374,
+          1375
+        ]
+      ]
+    },
+    {
+      "element_id": 4951,
+      "node_ids": [
+        2936,
+        2768,
+        2763
+      ],
+      "coincident_node_groups": [
+        [
+          2763,
+          2768
+        ]
+      ]
+    },
+    {
+      "element_id": 6981,
+      "node_ids": [
+        3926,
+        118,
+        117
+      ],
+      "coincident_node_groups": [
+        [
+          117,
+          3926
+        ]
+      ]
+    },
+    {
+      "element_id": 6986,
+      "node_ids": [
+        3925,
+        3926,
+        117
+      ],
+      "coincident_node_groups": [
+        [
+          117,
+          3926
+        ]
+      ]
+    },
+    {
+      "element_id": 9036,
+      "node_ids": [
+        4298,
+        4297,
+        5015
+      ],
+      "coincident_node_groups": [
+        [
+          4298,
+          5015
+        ]
+      ]
+    },
+    {
+      "element_id": 9038,
+      "node_ids": [
+        4299,
+        4298,
+        5015
+      ],
+      "coincident_node_groups": [
+        [
+          4298,
+          5015
+        ]
+      ]
+    },
+    {
+      "element_id": 10720,
+      "node_ids": [
+        2768,
+        5754,
+        2763
+      ],
+      "coincident_node_groups": [
+        [
+          2763,
+          2768
+        ]
+      ]
+    },
+    {
+      "element_id": 11512,
+      "node_ids": [
+        6192,
+        6172,
+        6173
+      ],
+      "coincident_node_groups": [
+        [
+          6172,
+          6173
+        ]
+      ]
+    },
+    {
+      "element_id": 11945,
+      "node_ids": [
+        6385,
+        6379,
+        6380
+      ],
+      "coincident_node_groups": [
+        [
+          6380,
+          6385
+        ]
+      ]
+    },
+    {
+      "element_id": 11949,
+      "node_ids": [
+        6385,
+        6380,
+        6386
+      ],
+      "coincident_node_groups": [
+        [
+          6380,
+          6385
+        ]
+      ]
+    },
+    {
+      "element_id": 12039,
+      "node_ids": [
+        6425,
+        6417,
+        6424
+      ],
+      "coincident_node_groups": [
+        [
+          6424,
+          6425
+        ]
+      ]
+    },
+    {
+      "element_id": 12067,
+      "node_ids": [
+        6435,
+        6425,
+        6424
+      ],
+      "coincident_node_groups": [
+        [
+          6424,
+          6425
+        ]
+      ]
+    },
+    {
+      "element_id": 12795,
+      "node_ids": [
+        6743,
+        6116,
+        6410
+      ],
+      "coincident_node_groups": [
+        [
+          6410,
+          6743
+        ]
+      ]
+    },
+    {
+      "element_id": 12796,
+      "node_ids": [
+        6743,
+        6410,
+        6736
+      ],
+      "coincident_node_groups": [
+        [
+          6410,
+          6743
+        ]
+      ]
+    },
+    {
+      "element_id": 12799,
+      "node_ids": [
+        6744,
+        6743,
+        6736
+      ],
+      "coincident_node_groups": [
+        [
+          6736,
+          6744
+        ]
+      ]
+    },
+    {
+      "element_id": 12801,
+      "node_ids": [
+        6744,
+        6736,
+        6745
+      ],
+      "coincident_node_groups": [
+        [
+          6736,
+          6744
+        ]
+      ]
+    },
+    {
+      "element_id": 12870,
+      "node_ids": [
+        2744,
+        2743,
+        6163
+      ],
+      "coincident_node_groups": [
+        [
+          2744,
+          6163
+        ]
+      ]
+    },
+    {
+      "element_id": 12873,
+      "node_ids": [
+        6163,
+        2745,
+        2744
+      ],
+      "coincident_node_groups": [
+        [
+          2744,
+          6163
+        ]
+      ]
+    },
+    {
+      "element_id": 13025,
+      "node_ids": [
+        6832,
+        6831,
+        6846
+      ],
+      "coincident_node_groups": [
+        [
+          6832,
+          6846
+        ]
+      ]
+    },
+    {
+      "element_id": 13044,
+      "node_ids": [
+        6858,
+        6832,
+        6846
+      ],
+      "coincident_node_groups": [
+        [
+          6832,
+          6846
+        ]
+      ]
+    },
+    {
+      "element_id": 13339,
+      "node_ids": [
+        7037,
+        6988,
+        6989
+      ],
+      "coincident_node_groups": [
+        [
+          6989,
+          7037
+        ]
+      ]
+    },
+    {
+      "element_id": 13360,
+      "node_ids": [
+        7037,
+        6989,
+        7036
+      ],
+      "coincident_node_groups": [
+        [
+          6989,
+          7037
+        ]
+      ]
+    },
+    {
+      "element_id": 13922,
+      "node_ids": [
+        7289,
+        7290,
+        7291
+      ],
+      "coincident_node_groups": [
+        [
+          7290,
+          7291
+        ]
+      ]
+    },
+    {
+      "element_id": 13966,
+      "node_ids": [
+        6172,
+        7302,
+        6173
+      ],
+      "coincident_node_groups": [
+        [
+          6172,
+          6173
+        ]
+      ]
+    },
+    {
+      "element_id": 14139,
+      "node_ids": [
+        7291,
+        7290,
+        7402
+      ],
+      "coincident_node_groups": [
+        [
+          7290,
+          7291
+        ]
+      ]
+    },
+    {
+      "element_id": 14744,
+      "node_ids": [
+        7688,
+        7520,
+        7519
+      ],
+      "coincident_node_groups": [
+        [
+          7519,
+          7688
+        ]
+      ]
+    },
+    {
+      "element_id": 14754,
+      "node_ids": [
+        7381,
+        7688,
+        7519
+      ],
+      "coincident_node_groups": [
+        [
+          7519,
+          7688
+        ]
+      ]
+    },
+    {
+      "element_id": 15553,
+      "node_ids": [
+        8123,
+        8110,
+        8111
+      ],
+      "coincident_node_groups": [
+        [
+          8111,
+          8123
+        ]
+      ]
+    },
+    {
+      "element_id": 15596,
+      "node_ids": [
+        8123,
+        8111,
+        8137
+      ],
+      "coincident_node_groups": [
+        [
+          8111,
+          8123
+        ]
+      ]
+    },
+    {
+      "element_id": 21433,
+      "node_ids": [
+        10398,
+        10397,
+        11125
+      ],
+      "coincident_node_groups": [
+        [
+          10398,
+          11125
+        ]
+      ]
+    },
+    {
+      "element_id": 21435,
+      "node_ids": [
+        11120,
+        10398,
+        11125
+      ],
+      "coincident_node_groups": [
+        [
+          10398,
+          11125
+        ]
+      ]
+    },
+    {
+      "element_id": 22966,
+      "node_ids": [
+        11752,
+        11751,
+        11821
+      ],
+      "coincident_node_groups": [
+        [
+          11752,
+          11821
+        ]
+      ]
+    },
+    {
+      "element_id": 22984,
+      "node_ids": [
+        11752,
+        11821,
+        11832
+      ],
+      "coincident_node_groups": [
+        [
+          11752,
+          11821
+        ]
+      ]
+    },
+    {
+      "element_id": 25832,
+      "node_ids": [
+        9062,
+        9061,
+        13261
+      ],
+      "coincident_node_groups": [
+        [
+          9061,
+          13261
+        ]
+      ]
+    },
+    {
+      "element_id": 27234,
+      "node_ids": [
+        12809,
+        12808,
+        13945
+      ],
+      "coincident_node_groups": [
+        [
+          12809,
+          13945
+        ]
+      ]
+    },
+    {
+      "element_id": 27241,
+      "node_ids": [
+        12809,
+        13945,
+        13918
+      ],
+      "coincident_node_groups": [
+        [
+          12809,
+          13945
+        ]
+      ]
+    },
+    {
+      "element_id": 27277,
+      "node_ids": [
+        13958,
+        13959,
+        13960
+      ],
+      "coincident_node_groups": [
+        [
+          13958,
+          13960
+        ]
+      ]
+    },
+    {
+      "element_id": 27287,
+      "node_ids": [
+        13961,
+        13958,
+        13960
+      ],
+      "coincident_node_groups": [
+        [
+          13958,
+          13960
+        ]
+      ]
+    },
+    {
+      "element_id": 27851,
+      "node_ids": [
+        13261,
+        9061,
+        14264
+      ],
+      "coincident_node_groups": [
+        [
+          9061,
+          13261
+        ]
+      ]
+    },
+    {
+      "element_id": 28377,
+      "node_ids": [
+        13332,
+        12686,
+        14491
+      ],
+      "coincident_node_groups": [
+        [
+          12686,
+          13332
+        ]
+      ]
+    },
+    {
+      "element_id": 28378,
+      "node_ids": [
+        12687,
+        12686,
+        13332
+      ],
+      "coincident_node_groups": [
+        [
+          12686,
+          13332
+        ]
+      ]
+    },
+    {
+      "element_id": 30371,
+      "node_ids": [
+        15442,
+        15443,
+        15464
+      ],
+      "coincident_node_groups": [
+        [
+          15442,
+          15464
+        ]
+      ]
+    },
+    {
+      "element_id": 30374,
+      "node_ids": [
+        15459,
+        15442,
+        15464
+      ],
+      "coincident_node_groups": [
+        [
+          15442,
+          15464
+        ]
+      ]
+    },
+    {
+      "element_id": 33454,
+      "node_ids": [
+        16977,
+        16969,
+        16970
+      ],
+      "coincident_node_groups": [
+        [
+          16970,
+          16977
+        ]
+      ]
+    },
+    {
+      "element_id": 33455,
+      "node_ids": [
+        16977,
+        16970,
+        16971
+      ],
+      "coincident_node_groups": [
+        [
+          16970,
+          16977
+        ]
+      ]
+    },
+    {
+      "element_id": 34715,
+      "node_ids": [
+        17599,
+        17598,
+        17601
+      ],
+      "coincident_node_groups": [
+        [
+          17599,
+          17601
+        ]
+      ]
+    },
+    {
+      "element_id": 34747,
+      "node_ids": [
+        17599,
+        17601,
+        17600
+      ],
+      "coincident_node_groups": [
+        [
+          17599,
+          17601
+        ]
+      ]
+    },
+    {
+      "element_id": 36469,
+      "node_ids": [
+        18491,
+        18492,
+        18498
+      ],
+      "coincident_node_groups": [
+        [
+          18491,
+          18498
+        ]
+      ]
+    },
+    {
+      "element_id": 36490,
+      "node_ids": [
+        18491,
+        18498,
+        18505
+      ],
+      "coincident_node_groups": [
+        [
+          18491,
+          18498
+        ]
+      ]
+    },
+    {
+      "element_id": 37235,
+      "node_ids": [
+        18828,
+        18829,
+        18810
+      ],
+      "coincident_node_groups": [
+        [
+          18810,
+          18828
+        ]
+      ]
+    },
+    {
+      "element_id": 37236,
+      "node_ids": [
+        18828,
+        18810,
+        18314
+      ],
+      "coincident_node_groups": [
+        [
+          18810,
+          18828
+        ]
+      ]
+    },
+    {
+      "element_id": 38489,
+      "node_ids": [
+        1297,
+        1296,
+        19383
+      ],
+      "coincident_node_groups": [
+        [
+          1297,
+          19383
+        ]
+      ]
+    },
+    {
+      "element_id": 38492,
+      "node_ids": [
+        19384,
+        1297,
+        19383
+      ],
+      "coincident_node_groups": [
+        [
+          1297,
+          19383
+        ]
+      ]
+    },
+    {
+      "element_id": 38509,
+      "node_ids": [
+        1372,
+        1371,
+        19393
+      ],
+      "coincident_node_groups": [
+        [
+          1371,
+          19393
+        ]
+      ]
+    },
+    {
+      "element_id": 38510,
+      "node_ids": [
+        19393,
+        1371,
+        19392
+      ],
+      "coincident_node_groups": [
+        [
+          1371,
+          19393
+        ]
+      ]
+    },
+    {
+      "element_id": 38552,
+      "node_ids": [
+        19413,
+        343,
+        19414
+      ],
+      "coincident_node_groups": [
+        [
+          343,
+          19414
+        ]
+      ]
+    },
+    {
+      "element_id": 38553,
+      "node_ids": [
+        19414,
+        343,
+        342
+      ],
+      "coincident_node_groups": [
+        [
+          343,
+          19414
+        ]
+      ]
+    },
+    {
+      "element_id": 38583,
+      "node_ids": [
+        60,
+        922,
+        19429
+      ],
+      "coincident_node_groups": [
+        [
+          60,
+          922
+        ]
+      ]
+    },
+    {
+      "element_id": 40114,
+      "node_ids": [
+        917,
+        1063,
+        918
+      ],
+      "coincident_node_groups": [
+        [
+          918,
+          1063
+        ]
+      ]
+    },
+    {
+      "element_id": 40115,
+      "node_ids": [
+        918,
+        1063,
+        1062
+      ],
+      "coincident_node_groups": [
+        [
+          918,
+          1063
+        ]
+      ]
+    },
+    {
+      "element_id": 40117,
+      "node_ids": [
+        59,
+        922,
+        60
+      ],
+      "coincident_node_groups": [
+        [
+          60,
+          922
+        ]
+      ]
+    },
+    {
+      "element_id": 40118,
+      "node_ids": [
+        1375,
+        1374,
+        1373
+      ],
+      "coincident_node_groups": [
+        [
+          1374,
+          1375
+        ]
+      ]
+    }
+  ],
+  "fraction_exact_zero_area_elements": 0.0016260963831674386,
+  "positive_area_quantiles_native_units2": {
+    "0.001": 0.0030359871998797074,
+    "0.01": 0.1151488967850012,
+    "0.05": 0.16901666637950544,
+    "0.5": 0.3837741731299548
+  },
+  "positive_area_min_native_units2": 6.40903514582807e-05,
+  "positive_triangle_count_with_area_within_source_rounding_bound": 3,
+  "source_rounding_bound_area_quantiles_native_units2": [
+    0.00017202017351961594,
+    0.0002338579590716987,
+    0.0002610437238618904,
+    0.0003980887049512343
+  ],
+  "small_nonzero_area_descriptive_bins": {
+    "area_le_1e-08_of_positive_median": 0,
+    "area_le_1e-06_of_positive_median": 0,
+    "area_le_0.0001_of_positive_median": 0
+  },
+  "triangles_with_multiple_nodes_from_same_duplicate_group": 66,
+  "duplicate_groups_with_pairwise_disjoint_incident_element_neighborhoods": 0,
+  "original_topology": {
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "approach_A_coordinate_dedup_simulation": {
+    "node_groups_merged": 33,
+    "original_surface_nodes": 20296,
+    "unique_positions_after_merge": 20263,
+    "faces_collapsed_to_repeated_vertex": 66,
+    "duplicate_faces_after_merge": 0,
+    "faces_removed_in_simulation": 66,
+    "topology_after_collapsed_and_duplicate_faces_removed": {
+      "components": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "warning": "Simulation only; original IDs/connectivity untouched. Merge uses lowest original node ID as canonical target."
+  }
+}
