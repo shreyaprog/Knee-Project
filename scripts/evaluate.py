@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -26,6 +27,7 @@ from src.evaluation import (
     BoneGeometricMetrics,
     Projection2DMetrics,
     SurfaceErrorMetrics,
+    _deterministic_surface_sample,
     compute_2d_projection_metrics,
     compute_3d_surface_metrics,
     compute_geometric_measurements,
@@ -62,11 +64,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     cfg = PipelineConfig()
-    logger = setup_logging(
+    setup_logging(
         level=args.log_level,
         log_file=cfg.paths.logs_dir / "evaluate.log",
-        logger_name="evaluate",
+        logger_name=None,
     )
+    logger = logging.getLogger("evaluate")
 
     pred_dir: Path = args.predicted
     meta_path = pred_dir / "reconstruction_metadata.json"
@@ -78,6 +81,7 @@ def main() -> int:
         meta = json.load(f)
 
     # 1. 2D Projection Evaluation (applicable to BOTH synthetic and real workflows)
+    roi_boxes = meta.get("roi_boxes", {}) or {}
     proj_metrics: List[Projection2DMetrics] = []
     for view_key, img_key in (("AP", "ap_image"), ("Lateral", "lateral_image")):
         target_path_str = meta.get(img_key)
@@ -85,9 +89,12 @@ def main() -> int:
         if target_path_str and Path(target_path_str).exists() and drr_npy.exists():
             drr_img = np.load(drr_npy)
             h, w = drr_img.shape[:2]
+            roi_val = roi_boxes.get(view_key)
+            roi_box = tuple(int(v) for v in roi_val) if roi_val and len(roi_val) == 4 else None
             proc = preprocess_xray(
                 load_grayscale_image(target_path_str),
                 config=ImageProcessingConfig(target_size=(h, w)),
+                roi_box=roi_box,  # type: ignore[arg-type]
             )
             proj_metrics.append(compute_2d_projection_metrics(proc, drr_img, view_name=view_key))
 
@@ -122,7 +129,7 @@ def main() -> int:
                     pred_mesh, gt_mesh, bone_name=bone, units=args.units
                 )
                 surface_metrics.append(sm)
-                pts = pred_mesh.sample(1500)
+                pts = _deterministic_surface_sample(pred_mesh, num_points=1500, seed=42)
                 dist_arrays[bone] = compute_point_to_mesh_distances(pts, gt_mesh)
     else:
         logger.info(

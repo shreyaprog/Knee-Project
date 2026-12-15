@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -36,9 +37,10 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import PipelineConfig, ProjectionViewConfig, setup_logging
+from src.coordinate_frames import transform_from_dict
 from src.drr import DRRRenderer, ProjectionGeometry
 from src.image_processing import load_grayscale_image, preprocess_xray
-from src.mesh_utils import save_mesh
+from src.mesh_utils import save_mesh, voxelize_meshes
 from src.reconstruction import BonePose, KneeReconstructor
 from src.ssm import StatisticalShapeModel
 from src.visualization import (
@@ -78,12 +80,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tibia-ssm", type=Path, default=Path("data/models/tibia_ssm.npz"))
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--geometry-json", type=Path, default=None, help="Optional JSON specifying calibrated projection geometry.")
+    parser.add_argument("--model-frame-json", type=Path, default=None, help="Optional verified mapping from model coordinates into projection-world mm; applies identically to both bones.")
     parser.add_argument("--projection-type", type=str, default="perspective", choices=["perspective", "parallel"])
     parser.add_argument("--pixel-spacing", type=float, nargs=2, default=None, help="Detector pixel spacing (sx sy) in mm.")
     parser.add_argument("--sid", type=float, default=1000.0, help="Source-to-detector distance (mm).")
     parser.add_argument("--sod", type=float, default=750.0, help="Source-to-isocenter distance (mm).")
     parser.add_argument("--calibrated", action="store_true", help="Mark supplied projection geometry as calibrated.")
     parser.add_argument("--auto-roi", action="store_true", help="Apply heuristic knee ROI crop before preprocessing.")
+    parser.add_argument(
+        "--roi",
+        type=int,
+        nargs=4,
+        default=None,
+        metavar=("Y0", "X0", "Y1", "X1"),
+        help="Optional manual ROI crop box (y0 x0 y1 x1) in pixels.",
+    )
     parser.add_argument("--phase1-iter", type=int, default=25)
     parser.add_argument("--phase2-iter", type=int, default=35)
     parser.add_argument("--interactive-3d", action="store_true", help="Open interactive PyVista 3D viewer.")
@@ -94,11 +105,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     cfg = PipelineConfig()
-    logger = setup_logging(
+    setup_logging(
         level=args.log_level,
         log_file=cfg.paths.logs_dir / "reconstruct.log",
-        logger_name="reconstruct",
+        logger_name=None,
     )
+    logger = logging.getLogger("reconstruct")
 
     ap_path: Optional[Path] = args.ap_image
     lat_path: Optional[Path] = args.lateral_image
@@ -122,6 +134,26 @@ def main() -> int:
         if args.bone in ("tibia", "both")
         else None
     )
+
+    model_frame = None
+    if args.model_frame_json is not None:
+        if not args.model_frame_json.is_file():
+            logger.error("Model frame JSON not found: %s", args.model_frame_json)
+            return 1
+        with args.model_frame_json.open("r", encoding="utf-8") as f:
+            model_frame = transform_from_dict(json.load(f))
+        if not model_frame.verified_for_physical_projection:
+            logger.error("Model frame mapping lacks explicit unit/axis verification evidence.")
+            return 2
+
+    for model in (femur_ssm, tibia_ssm):
+        if model is not None and not model.has_verified_physical_frame and model_frame is None:
+            logger.error(
+                "Cannot run physical X-ray reconstruction with %s SSM: coordinate units/axes are not verified for the mm anatomical projection frame (%s).",
+                model.bone_name,
+                model.coordinate_system,
+            )
+            return 2
 
     # Configure explicit projection geometry (never silently claim calibration)
     geom_json: Dict[str, Any] = {}
@@ -158,9 +190,18 @@ def main() -> int:
     ap_raw = load_grayscale_image(ap_path) if ap_path is not None else None
     lat_raw = load_grayscale_image(lat_path) if lat_path is not None else None
 
-    # Optional auto ROI preprocessing check
-    ap_input = preprocess_xray(ap_raw, config=cfg.image_processing, auto_roi=args.auto_roi) if ap_raw is not None else None
-    lat_input = preprocess_xray(lat_raw, config=cfg.image_processing, auto_roi=args.auto_roi) if lat_raw is not None else None
+    # Optional manual or auto ROI preprocessing check
+    roi_tuple = tuple(int(v) for v in args.roi) if args.roi is not None else None
+    ap_input = (
+        preprocess_xray(ap_raw, config=cfg.image_processing, roi_box=roi_tuple, auto_roi=args.auto_roi)
+        if ap_raw is not None
+        else None
+    )
+    lat_input = (
+        preprocess_xray(lat_raw, config=cfg.image_processing, roi_box=roi_tuple, auto_roi=args.auto_roi)
+        if lat_raw is not None
+        else None
+    )
 
     cfg.optimization.phase1_max_iter = int(args.phase1_iter)
     cfg.optimization.phase2_max_iter = int(args.phase2_iter)
@@ -171,23 +212,41 @@ def main() -> int:
         drr_config=cfg.drr,
         img_config=cfg.image_processing,
         opt_config=cfg.optimization,
+        model_to_projection_transform=model_frame,
     )
 
     # Render initial (pre-optimization) DRRs at default anatomical centroids
     from src.mesh_utils import transform_mesh as _tf_mesh
     init_meshes = []
     if femur_ssm is not None:
-        fc = femur_ssm.mean_anatomical_centroid
-        init_meshes.append(_tf_mesh(femur_ssm.get_mean_mesh(), translation_mm=fc))
+        fm = femur_ssm.get_mean_mesh()
+        if model_frame is not None:
+            fm = model_frame.transform_mesh(fm)
+            fc = (0.0, 0.0, 0.0)
+        else:
+            fc = femur_ssm.mean_anatomical_centroid
+        init_meshes.append(_tf_mesh(fm, translation_mm=fc))
     if tibia_ssm is not None:
-        tc = tibia_ssm.mean_anatomical_centroid
-        init_meshes.append(_tf_mesh(tibia_ssm.get_mean_mesh(), translation_mm=tc))
+        tm = tibia_ssm.get_mean_mesh()
+        if model_frame is not None:
+            tm = model_frame.transform_mesh(tm)
+            tc = (0.0, 0.0, 0.0)
+        else:
+            tc = tibia_ssm.mean_anatomical_centroid
+        init_meshes.append(_tf_mesh(tm, translation_mm=tc))
     renderer = DRRRenderer(cfg.drr)
+    init_vol = voxelize_meshes(
+        meshes=init_meshes,
+        spacing_mm=cfg.drr.voxel_spacing_mm,
+        padding_mm=cfg.drr.volume_padding_mm,
+        bone_attenuations=[cfg.drr.bone_attenuation] * len(init_meshes),
+        background_attenuation=cfg.drr.background_attenuation,
+    )
     init_drrs: Dict[str, np.ndarray] = {}
     if ap_geom is not None:
-        init_drrs["AP"] = renderer.render_meshes(init_meshes, ap_geom).image
+        init_drrs["AP"] = renderer.render_volume(init_vol, ap_geom).image
     if lat_geom is not None:
-        init_drrs["Lateral"] = renderer.render_meshes(init_meshes, lat_geom).image
+        init_drrs["Lateral"] = renderer.render_volume(init_vol, lat_geom).image
 
     logger.info("Running two-phase 2D-3D reconstruction (bone=%s)...", args.bone)
     result = reconstructor.reconstruct(
@@ -241,6 +300,13 @@ def main() -> int:
         interactive=args.interactive_3d,
     )
 
+    models_for_run = [model for model in (femur_ssm, tibia_ssm) if model is not None]
+    model_frame_ready = all(model.has_verified_physical_frame for model in models_for_run) or bool(
+        model_frame and model_frame.verified_for_physical_projection
+    )
+    camera_geometry_ready = all(
+        geom.config.is_calibrated for geom in (ap_geom, lat_geom) if geom is not None
+    )
     meta = {
         "bone_mode": args.bone,
         "ap_image": str(ap_path) if ap_path else None,
@@ -248,6 +314,40 @@ def main() -> int:
         "is_underconstrained": result.is_underconstrained,
         "ap_calibrated": bool(ap_geom.config.is_calibrated) if ap_geom else None,
         "lateral_calibrated": bool(lat_geom.config.is_calibrated) if lat_geom else None,
+        "physical_calibration_ready": model_frame_ready and camera_geometry_ready,
+        "reconstruction_scope": (
+            "physically calibrated geometry"
+            if model_frame_ready and camera_geometry_ready
+            else "exploratory registration with unverified model frame or assumed camera geometry"
+        ),
+        "projection_geometry": {
+            view: geom.to_dict()
+            for view, geom in (("AP", ap_geom), ("Lateral", lat_geom))
+            if geom is not None
+        },
+        "model_coordinate_systems": {
+            bone: model.coordinate_system
+            for bone, model in (("femur", femur_ssm), ("tibia", tibia_ssm))
+            if model is not None
+        },
+        "model_to_projection_frame": (
+            {
+                "scale_to_mm": model_frame.scale_to_mm,
+                "rotation": np.asarray(model_frame.rotation, dtype=float).tolist(),
+                "translation_mm": list(model_frame.translation_mm),
+                "source_units": model_frame.source_units,
+                "units_verified": model_frame.units_verified,
+                "axes_verified": model_frame.axes_verified,
+                "verification_evidence": model_frame.verification_evidence,
+            }
+            if model_frame is not None
+            else None
+        ),
+        "roi_boxes": {
+            vname: list(feat.roi_box)
+            for vname, feat in result.target_features.items()
+            if feat.roi_box is not None
+        },
         "final_loss": result.final_loss,
         "warnings": result.warnings,
         "reconstructed_meshes": mesh_paths,

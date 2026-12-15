@@ -1,0 +1,60 @@
+{
+  "femur": {
+    "bone": "femur",
+    "path": "data/models/femur_ssm.npz",
+    "num_subjects": 102,
+    "num_vertices": 49767,
+    "num_faces": 99530,
+    "num_modes": 8,
+    "explained_variance_retained": 0.9540442316354061,
+    "eigenvalues_min_max": [
+      5038.229376610793,
+      737573.3605949326
+    ],
+    "component_orthogonality_max_error": 1.7763568394002505e-15,
+    "training_rmse_native_units_mean_max": [
+      28.87591741487586,
+      32.24712637784676
+    ],
+    "mean_surface_exact_zero_faces": 0,
+    "coordinate_system": {
+      "name": "DU registered coordinate frame",
+      "units": "unknown",
+      "axes": "unverified",
+      "units_verified": false,
+      "axes_verified": false,
+      "physical_projection_ready": false
+    },
+    "physical_projection_ready": false,
+    "candidate_unchanged": true
+  },
+  "tibia": {
+    "bone": "tibia",
+    "path": "data/models/tibia_ssm.npz",
+    "num_subjects": 102,
+    "num_vertices": 20296,
+    "num_faces": 40588,
+    "num_modes": 15,
+    "explained_variance_retained": 0.9535086283492993,
+    "eigenvalues_min_max": [
+      929.961874375174,
+      178695.64211887747
+    ],
+    "component_orthogonality_max_error": 2.1094237467877974e-15,
+    "training_rmse_native_units_mean_max": [
+      34.187927512614635,
+      35.52848578745529
+    ],
+    "mean_surface_exact_zero_faces": 0,
+    "coordinate_system": {
+      "name": "DU registered coordinate frame",
+      "units": "unknown",
+      "axes": "unverified",
+      "units_verified": false,
+      "axes_verified": false,
+      "physical_projection_ready": false
+    },
+    "physical_projection_ready": false,
+    "candidate_unchanged": true
+  }
+}

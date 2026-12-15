@@ -1,0 +1,71 @@
+{
+  "source": "data/raw/anatomical_variation/registers/Registers.mat",
+  "top_level": {
+    "Registers": "1x1 struct",
+    "__function_workspace__": "uint8 1x113488"
+  },
+  "registers_fields": [
+    "Femur",
+    "Tibia",
+    "MD"
+  ],
+  "bone_fields": [
+    "Elems2D",
+    "Nodes2D",
+    "Nodes2D_ColumnFormat",
+    "TransformMat_CTtoRegister",
+    "IntermediateTransforms",
+    "MP"
+  ],
+  "femur": {
+    "Elems2D": [
+      99530,
+      4
+    ],
+    "Nodes2D": [
+      149310,
+      102
+    ],
+    "Nodes2D_ColumnFormat_cells": 102,
+    "coordinate_shape": [
+      49770,
+      3
+    ],
+    "transform_cells": 102,
+    "MP_fields": 27
+  },
+  "tibia": {
+    "Elems2D": [
+      40588,
+      4
+    ],
+    "Nodes2D": [
+      60900,
+      102
+    ],
+    "Nodes2D_ColumnFormat_cells": 102,
+    "coordinate_shape": [
+      20300,
+      3
+    ],
+    "transform_cells": 102,
+    "MP_fields": 16
+  },
+  "MD": "MATLAB MCOS opaque table object; SciPy cannot decode its contents; no semantics inferred",
+  "coordinate_column_mapping": "All-pairs rigid Kabsch residual matching to INP subject geometries, followed by one-to-one assignment; 102 unique matches per bone. Ordering matched filename-sorted IDs in this dataset, established by geometry rather than assumed.",
+  "rigid_residual_native_units": {
+    "femur_min_median_max": [
+      2.8548e-05,
+      2.8841e-05,
+      2.9193e-05
+    ],
+    "tibia_min_median_max": [
+      2.8453e-05,
+      2.8816e-05,
+      2.9206e-05
+    ]
+  },
+  "MP_csv_linkage": "All 27 femur and 16 tibia measurement vectors uniquely matched CSV rows within CSV rounding tolerance; tibia tAPAym corresponds to CSV tAPAsym. MP order is not coordinate cell order.",
+  "transform_validation": "Direct CT-to-register matrices match composition TemplatetoRegister @ ATtoTemplate @ CTtoAT (max absolute discrepancy 2.27e-13); matrices are rigid with determinant approximately +1.",
+  "interpretation": "MAT supplies registered coordinates, connectivity, transforms and morphometric vectors; INP remains PCA geometry source. Registered unit and axis convention not explicit in original documentation."
+}

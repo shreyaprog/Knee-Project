@@ -1,0 +1,2656 @@
+{
+  "femur": {
+    "bone": "femur",
+    "subjects": 102,
+    "nodes_per_subject": 49770,
+    "surface_nodes": 49767,
+    "elements_per_subject": 99530,
+    "exact_duplicate_group_count_min_median_max": [
+      728,
+      3661,
+      11042
+    ],
+    "unique_exact_duplicate_groups_union": 91592,
+    "groups_shared_by_all_102_subjects": 0,
+    "fraction_of_duplicate_groups_shared_by_all": 0.0,
+    "duplicate_group_subject_frequency_csv": "outputs\\reports\\anatomical_ssm\\femur_duplicate_group_subject_frequency.csv",
+    "exact_zero_triangle_count_min_median_max": [
+      1464,
+      7568,
+      25432
+    ],
+    "exact_zero_triangle_fraction_all_facets": 0.09046262531939331,
+    "unique_degenerate_element_ids_union": 87625,
+    "element_ids_degenerate_in_all_102_subjects": 0,
+    "degenerate_element_subject_frequency_csv": "outputs\\reports\\anatomical_ssm\\femur_degenerate_element_subject_frequency.csv",
+    "approach_B_common_element_mask": {
+      "common_mask_element_count": 0,
+      "common_mask_element_ids": [],
+      "per_subject": [
+        {
+          "subject_id": "100014",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 10312,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100125",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 3662,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100144",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2886,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100217",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 9309,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100229",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4696,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100247",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4118,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100260",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4044,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100308",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 11556,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100327",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2854,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100359",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 14541,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100369",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 3882,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100518",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 11104,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100580",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8811,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100702",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2179,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100753",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4789,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100944",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 14400,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100965",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 16176,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101013",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 11826,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101106",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 17954,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101164",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4710,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101292",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4824,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101367",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2550,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101510",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5236,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101569",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6189,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101798",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6854,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101982",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4056,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "102221",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6462,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "102325",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8746,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "102421",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 10276,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103166",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 15812,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103565",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 14344,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103634",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 3564,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103747",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8753,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104373",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 7044,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104670",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 21268,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104740",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6398,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104996",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 3882,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "105604",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 10272,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "105633",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 7266,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "105751",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 11442,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106127",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2942,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106319",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 12232,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106548",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4226,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106665",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 20256,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107090",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6378,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107159",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 3452,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107536",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 7612,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107545",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 18592,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107970",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6400,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "108966",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6314,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109288",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4192,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109619",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 9828,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109733",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 14115,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109975",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 10064,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "110352",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5310,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "110763",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5474,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "111424",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8096,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "112950",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 14877,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "113663",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 16437,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "115224",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 20754,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "117307",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2896,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "118815",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 11292,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "119031",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6184,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "119468",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 9354,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "122051",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6384,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "126115",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 13046,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "128415",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 12994,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "129648",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 20518,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "130182",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 7762,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "131933",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5030,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "132754",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 13560,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "139246",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8700,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "139325",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 9842,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "140836",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8904,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "140894",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 12728,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "141122",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5144,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "141318",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 2280,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "142698",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4460,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "144834",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 15117,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "145167",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 12836,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "145752",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6807,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "146744",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 10794,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "147041",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 9318,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "147100",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 11258,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "152332",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 21646,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "154381",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4722,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "167101",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6892,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "169152",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4696,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "171832",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 10743,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "172020",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 3406,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "172036",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 16738,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "173998",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 7524,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "177208",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5342,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "184471",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4812,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "187214",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 8540,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "189852",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 4948,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "190213",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 19845,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "191033",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 6992,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "193855",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5270,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "197741",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 25432,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "199534",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 1464,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "199753",
+          "removed_common_elements": 0,
+          "remaining_elements": 99530,
+          "remaining_exact_zero_area_elements": 5564,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        }
+      ],
+      "interpretation": "This removes only IDs exactly degenerate in every subject; it does not remove subject-specific degenerate elements."
+    },
+    "representative_stl_facet_checks": [
+      {
+        "file": "data\\raw\\anatomical_variation\\registered models\\STL\\107536_distfemur_registered.stl",
+        "vertices_as_loaded": 298590,
+        "faces": 99530,
+        "zero_area_facets": 7612,
+        "positive_area_min": 9.943636361919578e-06,
+        "positive_area_median": 0.2583140874259655,
+        "bounds": [
+          [
+            -42.30849838256836,
+            -26.976499557495117,
+            -28.200300216674805
+          ],
+          [
+            43.107398986816406,
+            41.53409957885742,
+            120.77359771728516
+          ]
+        ],
+        "inp_triangle_count": 99530,
+        "note": "STL stores triangle facets without the INP node-ID graph; facets were checked geometrically, not treated as indexed correspondence."
+      },
+      {
+        "file": "data\\raw\\anatomical_variation\\registered models\\STL\\197741_distfemur_registered.stl",
+        "vertices_as_loaded": 298590,
+        "faces": 99530,
+        "zero_area_facets": 25432,
+        "positive_area_min": 4.768482001314365e-07,
+        "positive_area_median": 0.20408408855332388,
+        "bounds": [
+          [
+            -35.376399993896484,
+            -17.950599670410156,
+            -23.812700271606445
+          ],
+          [
+            33.07339859008789,
+            38.31480026245117,
+            95.62049865722656
+          ]
+        ],
+        "inp_triangle_count": 99530,
+        "note": "STL stores triangle facets without the INP node-ID graph; facets were checked geometrically, not treated as indexed correspondence."
+      },
+      {
+        "file": "data\\raw\\anatomical_variation\\registered models\\STL\\199534_distfemur_registered.stl",
+        "vertices_as_loaded": 298590,
+        "faces": 99530,
+        "zero_area_facets": 1464,
+        "positive_area_min": 4.075044365536188e-06,
+        "positive_area_median": 0.25563239796475323,
+        "bounds": [
+          [
+            -42.88479995727539,
+            -32.53580093383789,
+            -30.278400421142578
+          ],
+          [
+            42.59550094604492,
+            46.94620132446289,
+            119.96099853515625
+          ]
+        ],
+        "inp_triangle_count": 99530,
+        "note": "STL stores triangle facets without the INP node-ID graph; facets were checked geometrically, not treated as indexed correspondence."
+      }
+    ],
+    "per_subject_report_directory": "outputs\\reports\\anatomical_ssm\\degenerate_subjects\\femur",
+    "coordinate_duplicate_definition": "Exact XYZ equality on parsed INP float64 values. Approximate pair reports use distances <= 1e-4 and <=1e-3 native coordinate units, described against four-decimal source text resolution; these are descriptive, not merge thresholds.",
+    "area_numerical_definition": "Exact-zero uses float64 cross-product area == 0. Positive areas are additionally compared to a per-triangle first-order worst-case area perturbation bound implied by 4-decimal XYZ rounding; relative-to-median bins are descriptive only."
+  },
+  "tibia": {
+    "bone": "tibia",
+    "subjects": 102,
+    "nodes_per_subject": 20300,
+    "surface_nodes": 20296,
+    "elements_per_subject": 40588,
+    "exact_duplicate_group_count_min_median_max": [
+      10,
+      116,
+      1271
+    ],
+    "unique_exact_duplicate_groups_union": 9769,
+    "groups_shared_by_all_102_subjects": 0,
+    "fraction_of_duplicate_groups_shared_by_all": 0.0,
+    "duplicate_group_subject_frequency_csv": "outputs\\reports\\anatomical_ssm\\tibia_duplicate_group_subject_frequency.csv",
+    "exact_zero_triangle_count_min_median_max": [
+      20,
+      231,
+      2600
+    ],
+    "exact_zero_triangle_fraction_all_facets": 0.010636776638318676,
+    "unique_degenerate_element_ids_union": 16198,
+    "element_ids_degenerate_in_all_102_subjects": 0,
+    "degenerate_element_subject_frequency_csv": "outputs\\reports\\anatomical_ssm\\tibia_degenerate_element_subject_frequency.csv",
+    "approach_B_common_element_mask": {
+      "common_mask_element_count": 0,
+      "common_mask_element_ids": [],
+      "per_subject": [
+        {
+          "subject_id": "100014",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 420,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100125",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 56,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100144",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 58,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100217",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 350,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100229",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 72,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100247",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 72,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100260",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 74,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100308",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 368,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100327",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 38,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100359",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1272,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100369",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 66,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100518",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 510,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100580",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 392,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100702",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 64,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100753",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 154,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100944",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 820,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "100965",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1236,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101013",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 436,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101106",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1478,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101164",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 70,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101292",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 92,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101367",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 42,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101510",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 110,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101569",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 136,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101798",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 234,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "101982",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 52,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "102221",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 98,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "102325",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 418,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "102421",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 554,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103166",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1028,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103565",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 992,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103634",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 82,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "103747",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 376,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104373",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 234,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104670",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1626,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104740",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 138,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "104996",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 66,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "105604",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 304,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "105633",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 274,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "105751",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 498,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106127",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 60,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106319",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 586,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106548",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 100,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "106665",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1502,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107090",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 130,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107159",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 84,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107536",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 204,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107545",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1490,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "107970",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 108,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "108966",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 110,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109288",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 70,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109619",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 300,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109733",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 532,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "109975",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 354,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "110352",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 102,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "110763",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 72,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "111424",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 228,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "112950",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 970,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "113663",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 908,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "115224",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1456,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "117307",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 28,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "118815",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 440,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "119031",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 200,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "119468",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 306,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "122051",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 130,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "126115",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 664,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "128415",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 576,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "129648",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1760,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "130182",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 212,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "131933",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 128,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "132754",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 576,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "139246",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 440,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "139325",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 274,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "140836",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 334,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "140894",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 842,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "141122",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 78,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "141318",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 20,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "142698",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 68,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "144834",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 650,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "145167",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 688,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "145752",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 146,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "146744",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 544,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "147041",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 346,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "147100",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 572,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "152332",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1888,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "154381",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 104,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "167101",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 210,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "169152",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 52,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "171832",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 350,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "172020",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 60,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "172036",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1014,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "173998",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 228,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "177208",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 124,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "184471",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 60,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "187214",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 428,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "189852",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 126,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "190213",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 1498,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "191033",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 192,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "193855",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 168,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "197741",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 2600,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "199534",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 36,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        {
+          "subject_id": "199753",
+          "removed_common_elements": 0,
+          "remaining_elements": 40588,
+          "remaining_exact_zero_area_elements": 150,
+          "surface_area_fraction_retained": 1.0,
+          "topology_after_removal": {
+            "components": 1,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        }
+      ],
+      "interpretation": "This removes only IDs exactly degenerate in every subject; it does not remove subject-specific degenerate elements."
+    },
+    "representative_stl_facet_checks": [
+      {
+        "file": "data\\raw\\anatomical_variation\\registered models\\STL\\101798_proxtibia_registered.stl",
+        "vertices_as_loaded": 121764,
+        "faces": 40588,
+        "zero_area_facets": 234,
+        "positive_area_min": 2.1943217228751032e-05,
+        "positive_area_median": 0.3775899336842684,
+        "bounds": [
+          [
+            -37.20650100708008,
+            -21.64940071105957,
+            -93.17019653320312
+          ],
+          [
+            35.371498107910156,
+            28.006799697875977,
+            7.901500225067139
+          ]
+        ],
+        "inp_triangle_count": 40588,
+        "note": "STL stores triangle facets without the INP node-ID graph; facets were checked geometrically, not treated as indexed correspondence."
+      },
+      {
+        "file": "data\\raw\\anatomical_variation\\registered models\\STL\\141318_proxtibia_registered.stl",
+        "vertices_as_loaded": 121764,
+        "faces": 40588,
+        "zero_area_facets": 20,
+        "positive_area_min": 2.4599987471284615e-05,
+        "positive_area_median": 0.48190079754555093,
+        "bounds": [
+          [
+            -40.27479934692383,
+            -27.917600631713867,
+            -97.28230285644531
+          ],
+          [
+            37.68239974975586,
+            34.227500915527344,
+            12.17549991607666
+          ]
+        ],
+        "inp_triangle_count": 40588,
+        "note": "STL stores triangle facets without the INP node-ID graph; facets were checked geometrically, not treated as indexed correspondence."
+      },
+      {
+        "file": "data\\raw\\anatomical_variation\\registered models\\STL\\197741_proxtibia_registered.stl",
+        "vertices_as_loaded": 121764,
+        "faces": 40588,
+        "zero_area_facets": 2600,
+        "positive_area_min": 1.0622594162887475e-06,
+        "positive_area_median": 0.32555599140452146,
+        "bounds": [
+          [
+            -32.84640121459961,
+            -19.28499984741211,
+            -89.47779846191406
+          ],
+          [
+            31.501699447631836,
+            29.452800750732422,
+            1.850000023841858
+          ]
+        ],
+        "inp_triangle_count": 40588,
+        "note": "STL stores triangle facets without the INP node-ID graph; facets were checked geometrically, not treated as indexed correspondence."
+      }
+    ],
+    "per_subject_report_directory": "outputs\\reports\\anatomical_ssm\\degenerate_subjects\\tibia",
+    "coordinate_duplicate_definition": "Exact XYZ equality on parsed INP float64 values. Approximate pair reports use distances <= 1e-4 and <=1e-3 native coordinate units, described against four-decimal source text resolution; these are descriptive, not merge thresholds.",
+    "area_numerical_definition": "Exact-zero uses float64 cross-product area == 0. Positive areas are additionally compared to a per-triangle first-order worst-case area perturbation bound implied by 4-decimal XYZ rounding; relative-to-median bins are descriptive only."
+  }
+}

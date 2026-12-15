@@ -165,3 +165,33 @@ def test_end_to_end_dual_bone_synthetic_smoke(tmp_path: Path) -> None:
     assert json_p.exists() and csv_p.exists()
     assert np.isfinite(surf_f.rmse) and surf_f.rmse < 25.0
     assert np.isfinite(surf_t.rmse) and surf_t.rmse < 25.0
+
+
+def test_point_to_mesh_and_real_workflow_report(tmp_path: Path) -> None:
+    import json
+    import trimesh
+    from src.evaluation import compute_point_to_mesh_distances
+    from src.image_processing import preprocess_xray
+
+    box = trimesh.creation.box(extents=(10.0, 10.0, 10.0))  # spans [-5, 5]^3
+    query = np.array([[0.0, 0.0, 8.0], [0.0, 0.0, 0.0]], dtype=np.float64)
+    dists = compute_point_to_mesh_distances(query, box)
+    assert np.isclose(dists[0], 3.0, atol=1e-5)
+    assert np.isclose(dists[1], 5.0, atol=1e-5)
+
+    # Workflow B (real X-ray without 3D GT) must NOT fabricate 3D surface errors
+    synth_xray = np.zeros((64, 64), dtype=np.float32)
+    synth_xray[12:52, 24:40] = 180.0
+    proc = preprocess_xray(synth_xray, config=ImageProcessingConfig(target_size=(64, 64)))
+    p2d = compute_2d_projection_metrics(proc, synth_xray / 255.0, "AP")
+    geom = compute_geometric_measurements(box, "femur", units="native_units")
+    j_path, _ = save_evaluation_report(
+        output_dir=tmp_path / "real_eval",
+        workflow_type="real_xray_image_space_only",
+        projection_metrics=[p2d],
+        geometric_metrics=[geom],
+        surface_metrics=None,
+    )
+    payload = json.loads(j_path.read_text(encoding="utf-8"))
+    assert payload["has_3d_ground_truth"] is False
+    assert payload["surface_3d_errors"] is None

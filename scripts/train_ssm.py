@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import List
@@ -63,11 +64,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     cfg = PipelineConfig()
-    logger = setup_logging(
+    setup_logging(
         level=args.log_level,
         log_file=cfg.paths.logs_dir / f"train_ssm_{args.bone}.log",
-        logger_name="train_ssm",
+        logger_name=None,
     )
+    logger = logging.getLogger("train_ssm")
 
     if not args.mesh_dir.exists():
         logger.error("Mesh directory does not exist: %s", args.mesh_dir)

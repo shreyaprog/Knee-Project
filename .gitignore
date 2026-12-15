@@ -5,6 +5,7 @@ __pycache__/
 *.so
 .Python
 .venv/
+.kneevision-venv/
 venv/
 env/
 ENV/
@@ -58,7 +59,10 @@ outputs/metrics/*
 !outputs/metrics/.gitkeep
 outputs/logs/*
 !outputs/logs/.gitkeep
+outputs/web_uploads/*
 
 # OS
 .DS_Store
 Thumbs.db
+web/node_modules/
+web/dist/

@@ -22,6 +22,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 from PIL import Image, UnidentifiedImageError
+from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +30,11 @@ STANDARD_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}
 DICOM_EXTENSIONS = {".dcm", ".dicom"}
 METADATA_EXTENSIONS = {".csv", ".xlsx", ".txt", ".json"}
 
-# Valid Kellgren-Lawrence grades are integers 0..4
-KL_FOLDER_PATTERN = re.compile(r"^(?:kl[_-]?)?([0-4])$", re.IGNORECASE)
+# Valid Kellgren-Lawrence grades are integers 0..4 (e.g. "0", "kl_2", "0Normal", "4Severe")
+KL_FOLDER_PATTERN = re.compile(
+    r"^(?:kl[_-]?)?([0-4])(?:\s*[_-]?\s*(?:normal|doubtful|mild|moderate|severe))?$",
+    re.IGNORECASE,
+)
 KL_VALUE_PATTERN = re.compile(r"\b([0-4])\b")
 
 
@@ -71,9 +75,13 @@ def compute_dhash(image: np.ndarray, hash_size: int = 8) -> str:
     else:
         gray = image.astype(np.float64)
 
-    pil_img = Image.fromarray(np.clip(gray, 0, 255).astype(np.uint8) if gray.max() <= 255 else (
-        255.0 * (gray - gray.min()) / max(gray.max() - gray.min(), 1e-8)
-    ).astype(np.uint8))
+    gmin = float(np.min(gray))
+    gmax = float(np.max(gray))
+    if gmax > gmin and (gmax <= 1.0 or gmax > 255.0 or gmin < 0.0):
+        u8 = (255.0 * (gray - gmin) / (gmax - gmin)).astype(np.uint8)
+    else:
+        u8 = np.clip(gray, 0, 255).astype(np.uint8)
+    pil_img = Image.fromarray(u8)
     resized = np.asarray(pil_img.resize((hash_size + 1, hash_size), Image.Resampling.BILINEAR), dtype=np.float64)
     diff = resized[:, 1:] > resized[:, :-1]
     bits = "".join("1" if b else "0" for b in diff.flatten())
@@ -294,7 +302,10 @@ class KaggleKneeDataset:
             len(metadata_files),
         )
 
-        self.records = [self._inspect_single_image(p) for p in image_paths]
+        self.records = [
+            self._inspect_single_image(p)
+            for p in tqdm(image_paths, desc="Scanning radiographs", unit="img", disable=len(image_paths) < 50)
+        ]
 
     def _detect_annotation_dirs(self, dirs: Iterable[Path]) -> List[Path]:
         """Detect directories that likely represent expert annotations or K&L grades."""
@@ -370,6 +381,7 @@ class KaggleKneeDataset:
             c
             for c in df.columns
             if any(tok in c.lower() for tok in ("file", "image", "img", "name", "id", "path"))
+            and not any(bad in c.lower() for bad in ("count", "total", "summary"))
         ]
         if not id_cols:
             id_cols = [df.columns[0]]
@@ -629,7 +641,7 @@ class KaggleKneeDataset:
             if r.has_inconsistent_labels:
                 inconsistent_count += 1
 
-            if r.annotation_expert:
+            if r.annotation_expert and r.annotation_expert not in r.expert_labels:
                 expert_counts[r.annotation_expert] = expert_counts.get(r.annotation_expert, 0) + 1
             for exp_key in r.expert_labels:
                 expert_counts[exp_key] = expert_counts.get(exp_key, 0) + 1

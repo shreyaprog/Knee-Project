@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -213,11 +214,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     cfg = PipelineConfig()
-    logger = setup_logging(
+    setup_logging(
         level=args.log_level,
         log_file=cfg.paths.logs_dir / "generate_synthetic_data.log",
-        logger_name="generate_synthetic_data",
+        logger_name=None,
     )
+    logger = logging.getLogger("generate_synthetic_data")
     logger.info("Generating %d synthetic specimens into %s (seed=%d)...", args.num_samples, args.output_dir, args.seed)
     summary = generate_synthetic_dataset(
         output_dir=args.output_dir,

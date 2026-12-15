@@ -32,7 +32,8 @@ def main() -> int:
 
     if args.command == "synthetic-demo":
         synth_dir = root / "data" / "synthetic"
-        models_dir = root / "data" / "models"
+        # Keep synthetic demo checkpoints isolated from registered anatomical SSMs.
+        models_dir = synth_dir / "models"
         recon_dir = root / "outputs" / "reconstructions" / "synthetic_demo"
         eval_dir = root / "outputs" / "metrics" / "synthetic_demo"
 

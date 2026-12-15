@@ -30,9 +30,9 @@ def test_recursive_discovery_formats_metadata_and_duplicates(tmp_path: Path) -> 
     img3 = rng.integers(0, 65535, size=(48, 48), dtype=np.uint16)
 
     # Expert 1 folder structure with K&L grade subfolders
-    _write_png(tmp_path / "MedicalExpert-I" / "0" / "knee_a.png", img1)
+    _write_png(tmp_path / "MedicalExpert-I" / "0Normal" / "knee_a.png", img1)
     # Exact duplicate of knee_a.png in Expert-II with conflicting K&L folder grade
-    _write_png(tmp_path / "MedicalExpert-II" / "2" / "knee_a_dup.png", img1)
+    _write_png(tmp_path / "MedicalExpert-II" / "2Mild" / "knee_a_dup.png", img1)
 
     # Different formats (JPG, TIF) without folder K&L grade, annotated via CSV
     Image.fromarray(img2).save(tmp_path / "extra" / "knee_b.jpg" if False else tmp_path / "knee_b.jpg")
