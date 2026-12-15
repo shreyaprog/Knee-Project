@@ -22,6 +22,10 @@ def main() -> int:
     p_demo.add_argument("--seed", type=int, default=42)
     p_demo.add_argument("--image-size", type=int, default=96)
 
+    p_serve = sub.add_parser("serve", help="Run the upload/reconstruction FastAPI service.")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000)
+
     args = parser.parse_args()
     py = sys.executable
     root = Path(__file__).resolve().parent
@@ -90,6 +94,11 @@ def main() -> int:
             check=True,
         )
         print(f"\nSynthetic demo complete! Evaluation saved to {eval_dir}")
+        return 0
+
+    if args.command == "serve":
+        import uvicorn
+        uvicorn.run("src.api:app", host=args.host, port=args.port, reload=False)
         return 0
 
     return 1

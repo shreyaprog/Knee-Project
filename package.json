@@ -1,0 +1,24 @@
+{
+  "name": "knee-project",
+  "version": "1.0.0",
+  "description": "A modular Python research prototype for subject-specific 3D femur and tibia reconstruction from planar knee radiographs (AP and optional Lateral views), combining Statistical Shape Modeling (SSM), Generalized Procrustes Analysis (GPA), Principal Component Analysis (PCA), ray-casting Digitally Reconstructed Radiographs (DRRs), and two-phase coarse-to-fine 2D–3D registration.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shreyaprog/Knee-Project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/shreyaprog/Knee-Project/issues"
+  },
+  "homepage": "https://github.com/shreyaprog/Knee-Project#readme"
+}

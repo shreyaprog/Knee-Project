@@ -4,6 +4,31 @@ A modular Python research prototype for subject-specific 3D femur and tibia reco
 
 > **Research & Educational Disclaimer:** This software is a baseline research and educational prototype. Procedural meshes are synthetic geometric approximations, and the Kaggle *Digital Knee X-Ray Images* dataset does **not** contain paired 3D CT ground truth or calibrated imaging geometry. This system is **not** a clinically validated diagnostic or surgical-planning tool.
 
+## Local web application
+
+From `C:\Users\Amit Kumar\Documents\Knee project`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+cd frontend
+npm ci
+cd ..
+.\.venv\Scripts\python.exe main.py serve --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, start the React/Vite client:
+
+```powershell
+cd "C:\Users\Amit Kumar\Documents\Knee project\frontend"
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Open `http://127.0.0.1:5173/`. Experimental uploads run a single-view,
+arbitrary-unit, image-conditioned SSM fit and expose the original image,
+preprocessed image, correspondence overlay, fitting parameters, fitted femur
+and tibia STL files, and individual/combined interactive viewers. The
+femur–tibia relative placement is estimated and not anatomically verified.
+
 ---
 
 ## 1. Project Overview & Research Motivation
