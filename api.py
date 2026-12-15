@@ -25,6 +25,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 UPLOADS.mkdir(parents=True, exist_ok=True)
 JOBS: dict[str, dict[str, Any]] = {}
 LOCK = threading.Lock()
+ACTIVE_STATUSES = {"queued", "running", "processing"}
+TERMINAL_STATUSES = {"completed", "failed", "cancelled", "interrupted"}
 ALLOWED = {".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 MAX_IMAGE_PIXELS = 80_000_000
@@ -68,15 +70,30 @@ def history() -> list[dict[str, Any]]:
     return sorted(rows, key=lambda x: x["date"], reverse=True)
 
 
+def find_active_job() -> dict[str, Any] | None:
+    with LOCK:
+        active = [
+            job for job in JOBS.values()
+            if str(job.get("status", "")).lower() in ACTIVE_STATUSES
+        ]
+    if not active:
+        return None
+    return sorted(active, key=lambda job: job.get("created_at", ""), reverse=True)[0]
+
+
 @app.get("/api/status")
 def status():
     models = available_models()
     model_status = {b: model_runtime_status(b) for b in ("femur", "tibia")}
+    active = find_active_job()
     return {"status": "online", "models": models,
             "model_provenance": {b: model_status[b]["provenance"] for b in ("femur", "tibia")},
             "model_readiness": model_status,
             "sessions": len(history()), "completed": len(history()),
             "synthetic_demonstrations": sum("synthetic" in str(x["id"]).lower() for x in history()),
+            "active_session_id": active["id"] if active else None,
+            "active_status": active["status"] if active else None,
+            "active_job": active,
             "runtime": sys.version.split()[0]}
 
 
@@ -99,7 +116,7 @@ async def create_reconstruction(
     ap_image: UploadFile | None = File(None),
     lateral_image: UploadFile | None = File(None),
     bone: str = Form("both"),
-    mode: str = Form("physical"),
+    mode: str = Form("experimental_preview"),
     phase1_iter: int = Form(25),
     phase2_iter: int = Form(35),
 ):
@@ -147,14 +164,27 @@ async def create_reconstruction(
         raise HTTPException(409, "This upload route does not accept calibrated per-view camera geometry. Physical reconstruction remains unavailable here; use experimental preview or the CLI with verified models and calibrated geometry.")
 
     jid = uuid.uuid4().hex[:12]
-    dest = OUT / jid
-    dest.mkdir(parents=True)
-    input_images: dict[str, str] = {}
-    for view, ext, data in validated_uploads:
-        fp = UPLOADS / f"{jid}_{view}{ext}"
-        fp.write_bytes(data)
-        input_images[view] = str(fp)
     with LOCK:
+        active = next(
+            (job for job in JOBS.values() if str(job.get("status", "")).lower() in ACTIVE_STATUSES),
+            None,
+        )
+        if active:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "A reconstruction is already running.",
+                    "active_session_id": active["id"],
+                    "status": active["status"],
+                },
+            )
+        dest = OUT / jid
+        dest.mkdir(parents=True)
+        input_images: dict[str, str] = {}
+        for view, ext, data in validated_uploads:
+            fp = UPLOADS / f"{jid}_{view}{ext}"
+            fp.write_bytes(data)
+            input_images[view] = str(fp)
         JOBS[jid] = {"id": jid, "status": "running", "mode": mode, "stage": "Image uploaded; preprocessing and generating an SSM mean-shape preview (no X-ray fit)", "created_at": datetime.now().isoformat(timespec="seconds"), "output_id": jid, "logs": []}
     threading.Thread(target=run_experimental_preview, args=(jid, dest, bone, input_images), daemon=True).start()
     return {"id": jid, "status": "running"}
@@ -268,10 +298,23 @@ def create_synthetic_demo():
     if not ap.is_file() or not lateral.is_file() or not geometry.is_file():
         raise HTTPException(404, "Synthetic test projection files are missing. Regenerate the synthetic dataset.")
     jid = f"synthetic-{uuid.uuid4().hex[:8]}"
-    dest = OUT / jid
-    dest.mkdir(parents=True)
-    args = [sys.executable, str(ROOT / "scripts" / "reconstruct.py"), "--ap-image", str(ap), "--lateral-image", str(lateral), "--geometry-json", str(geometry), "--bone", "both", "--femur-ssm", str(SYNTH_MODELS / "femur_ssm.npz"), "--tibia-ssm", str(SYNTH_MODELS / "tibia_ssm.npz"), "--output-dir", str(dest)]
     with LOCK:
+        active = next(
+            (job for job in JOBS.values() if str(job.get("status", "")).lower() in ACTIVE_STATUSES),
+            None,
+        )
+        if active:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "A reconstruction is already running.",
+                    "active_session_id": active["id"],
+                    "status": active["status"],
+                },
+            )
+        dest = OUT / jid
+        dest.mkdir(parents=True)
+        args = [sys.executable, str(ROOT / "scripts" / "reconstruct.py"), "--ap-image", str(ap), "--lateral-image", str(lateral), "--geometry-json", str(geometry), "--bone", "both", "--femur-ssm", str(SYNTH_MODELS / "femur_ssm.npz"), "--tibia-ssm", str(SYNTH_MODELS / "tibia_ssm.npz"), "--output-dir", str(dest)]
         JOBS[jid] = {"id": jid, "status": "running", "stage": "Running existing registration on held-out synthetic AP + lateral projections", "created_at": datetime.now().isoformat(timespec="seconds"), "output_id": jid, "logs": []}
     threading.Thread(target=run_job, args=(jid, args, dest, "both", True), daemon=True).start()
     return {"id": jid, "status": "running"}

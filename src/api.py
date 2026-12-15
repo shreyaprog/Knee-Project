@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import uuid
+import threading
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -202,6 +203,8 @@ def _process_session(
 def create_app(project_root: Optional[Path] = None) -> FastAPI:
     root = Path(project_root or Path(__file__).resolve().parent.parent)
     store = ReconstructionStore(root)
+    active_jobs: Dict[str, Dict[str, Any]] = {}
+    active_lock = threading.Lock()
     app = FastAPI(title="Knee Reconstruction API", version="1.0.0")
     app.add_middleware(
         CORSMiddleware,
@@ -213,6 +216,35 @@ def create_app(project_root: Optional[Path] = None) -> FastAPI:
     @app.get("/api/health")
     def health() -> Dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/api/status")
+    def status() -> Dict[str, Any]:
+        with active_lock:
+            active = next(iter(active_jobs.values()), None)
+        history = []
+        for session_dir in (store.root.iterdir() if store.root.exists() else []):
+            if (session_dir / "metadata.json").is_file():
+                try:
+                    history.append(store.read_metadata(session_dir.name))
+                except (OSError, ValueError, json.JSONDecodeError):
+                    continue
+        return {
+            "status": "online",
+            "active_session_id": active["reconstruction_id"] if active else None,
+            "active_status": active["status"] if active else None,
+            "sessions": len(history),
+            "completed": sum(item.get("status") in {"completed", "experimental_fitted"} for item in history),
+        }
+
+    @app.get("/api/history")
+    def get_history() -> list[Dict[str, Any]]:
+        rows = []
+        for session_dir in (store.root.iterdir() if store.root.exists() else []):
+            try:
+                rows.append(store.read_metadata(session_dir.name))
+            except (FileNotFoundError, OSError, ValueError, json.JSONDecodeError):
+                continue
+        return sorted(rows, key=lambda item: item.get("created_at", ""), reverse=True)
 
     @app.post("/api/reconstructions", status_code=202)
     async def create_reconstruction(
@@ -234,12 +266,32 @@ def create_app(project_root: Optional[Path] = None) -> FastAPI:
         reconstruction_id = uuid.uuid4().hex
         suffix = Path(file.filename or "upload.png").suffix.lower()
         safe_name = f"uploaded{suffix}"
-        session = store.session_dir(reconstruction_id)
-        (session / "original").mkdir(parents=True, exist_ok=False)
-        (session / "original" / safe_name).write_bytes(payload)
-        metadata = _base_metadata(reconstruction_id, mode, safe_name)
-        store.write_metadata(reconstruction_id, metadata)
-        background_tasks.add_task(_process_session, store, reconstruction_id, mode, geometry_json)
+        with active_lock:
+            if active_jobs:
+                active = next(iter(active_jobs.values()))
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "message": "A reconstruction is already running.",
+                        "active_session_id": active["reconstruction_id"],
+                        "status": active["status"],
+                    },
+                )
+            session = store.session_dir(reconstruction_id)
+            (session / "original").mkdir(parents=True, exist_ok=False)
+            (session / "original" / safe_name).write_bytes(payload)
+            metadata = _base_metadata(reconstruction_id, mode, safe_name)
+            store.write_metadata(reconstruction_id, metadata)
+            active_jobs[reconstruction_id] = {"reconstruction_id": reconstruction_id, "status": "processing"}
+
+        def process_and_unregister() -> None:
+            try:
+                _process_session(store, reconstruction_id, mode, geometry_json)
+            finally:
+                with active_lock:
+                    active_jobs.pop(reconstruction_id, None)
+
+        background_tasks.add_task(process_and_unregister)
         return {"reconstruction_id": reconstruction_id, "status": "processing", "mode": mode,
                 "result_url": f"/api/reconstructions/{reconstruction_id}"}
 
