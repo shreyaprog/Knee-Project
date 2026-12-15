@@ -1,6 +1,7 @@
 """Local FastAPI adapter for the existing KneeVision reconstruction CLI."""
 from __future__ import annotations
 
+import csv
 import json
 import os
 import subprocess
@@ -64,7 +65,7 @@ def history() -> list[dict[str, Any]]:
         try:
             d = json.loads(meta_path.read_text(encoding="utf-8"))
             mesh_files = d.get("mesh_files") or d.get("reconstructed_meshes", {}) or d.get("generated_meshes", {})
-            rows.append({"id": meta_path.parent.name, "date": d.get("created_at") or datetime.fromtimestamp(meta_path.stat().st_mtime).isoformat(timespec="minutes"), "bone_mode": d.get("bone_mode"), "final_loss": d.get("final_loss"), "underconstrained": d.get("is_underconstrained"), "synthetic_demo": bool(d.get("synthetic_demo")), "preview_only": d.get("is_reconstruction") is False, "workflow_type": d.get("workflow_type"), "mesh_files": mesh_files, "meshes": list(mesh_files.keys()), "warnings": d.get("warnings", [])})
+            rows.append({"id": meta_path.parent.name, "date": d.get("created_at") or datetime.fromtimestamp(meta_path.stat().st_mtime).isoformat(timespec="minutes"), "bone_mode": d.get("bone_mode"), "final_loss": d.get("final_loss"), "underconstrained": d.get("is_underconstrained"), "synthetic_demo": bool(d.get("synthetic_demo")), "preview_only": bool(d.get("preview_only", d.get("is_reconstruction") is False)), "image_conditioned_fit": bool(d.get("image_conditioned_fit")), "relative_positioning": d.get("relative_positioning"), "workflow_type": d.get("workflow_type"), "mesh_files": mesh_files, "meshes": list(mesh_files.keys()), "warnings": d.get("warnings", [])})
         except (OSError, ValueError):
             continue
     return sorted(rows, key=lambda x: x["date"], reverse=True)
@@ -126,6 +127,11 @@ async def create_reconstruction(
         raise HTTPException(400, "Mode must be physical or experimental_preview")
     if ap_image is None and lateral_image is None:
         raise HTTPException(400, "Upload an AP image, a lateral image, or both")
+    if ap_image is not None and lateral_image is not None:
+        raise HTTPException(
+            422,
+            "The experimental fitter currently accepts one uncalibrated view per session. Submit AP or lateral alone; combining views requires calibrated geometry.",
+        )
 
     # Validate extension, size and actual image contents before saving anything.
     validated_uploads: list[tuple[str, str, bytes]] = []
@@ -185,38 +191,32 @@ async def create_reconstruction(
             fp = UPLOADS / f"{jid}_{view}{ext}"
             fp.write_bytes(data)
             input_images[view] = str(fp)
-        JOBS[jid] = {"id": jid, "status": "running", "mode": mode, "stage": "Image uploaded; preprocessing and generating an SSM mean-shape preview (no X-ray fit)", "created_at": datetime.now().isoformat(timespec="seconds"), "output_id": jid, "logs": []}
+        JOBS[jid] = {"id": jid, "status": "running", "mode": mode, "stage": "Preprocessing the X-ray and fitting femur/tibia SSM parameters to image evidence", "created_at": datetime.now().isoformat(timespec="seconds"), "output_id": jid, "logs": []}
     threading.Thread(target=run_experimental_preview, args=(jid, dest, bone, input_images), daemon=True).start()
     return {"id": jid, "status": "running"}
 
 
 def run_experimental_preview(jid: str, dest: Path, bone: str, input_images: dict[str, str]) -> None:
-    """Preprocess real uploaded views and export population mean SSM meshes.
-
-    This path intentionally does not project or optimize the DU SSMs because
-    their model-to-camera frame and per-view calibration are not established.
-    """
+    """Fit SSM candidates to one uploaded view in arbitrary, uncalibrated units."""
     try:
         from PIL import Image as PILImage
         import numpy as np
         from src.config import ImageProcessingConfig
+        from src.experimental_fitting import fit_single_view
         from src.image_processing import load_grayscale_image, preprocess_xray
         from src.mesh_utils import save_mesh
         from src.ssm import StatisticalShapeModel
 
         preprocessed_images: dict[str, str] = {}
         preprocessing_details: dict[str, Any] = {}
-        warnings = [
-            "Preview only: no X-ray-to-3D pose or shape fit was run.",
-            "Meshes are population mean SSM shapes in the model-native frame; units/axes are not verified for projection.",
-            "No physical camera geometry, DRR, patient-specific accuracy, or clinical accuracy is claimed.",
-        ]
+        processed_views = {}
         for view, path in input_images.items():
             processed = preprocess_xray(
                 load_grayscale_image(path),
                 config=ImageProcessingConfig(),
                 auto_roi=True,
             )
+            processed_views[view] = processed
             out_name = f"preprocessed_{view}.png"
             out_path = dest / out_name
             PILImage.fromarray(np.clip(processed.preprocessed * 255.0, 0, 255).astype(np.uint8)).save(out_path)
@@ -228,47 +228,122 @@ def run_experimental_preview(jid: str, dest: Path, bone: str, input_images: dict
             }
 
         needed = ("femur", "tibia") if bone == "both" else (bone,)
+        ssms = {
+            name: StatisticalShapeModel.load(MODELS / f"{name}_ssm.npz", expected_bone=name)
+            for name in needed
+        }
+        fit_view = next(iter(processed_views))
+        fit = fit_single_view(processed_views[fit_view], ssms, max_iter=8)
+        warnings = [
+            *fit.warnings,
+            *processed_views[fit_view].warnings,
+            "Fit coordinates are model-native arbitrary units; physical units, axes, and camera geometry are unverified.",
+            "Single-view fitting is underconstrained. The collision-free depth offset is an estimate, not anatomical validation.",
+        ]
         generated_meshes: dict[str, str] = {}
         mesh_files: dict[str, dict[str, str]] = {}
-        model_parameters: dict[str, Any] = {}
-        for name in needed:
-            model = StatisticalShapeModel.load(MODELS / f"{name}_ssm.npz", expected_bone=name)
-            coeffs = np.zeros(model.num_modes, dtype=np.float64)
-            mesh = model.synthesize_mesh(coeffs, clamp=True)
+        geometry_stats: dict[str, Any] = {}
+        for name, mesh in fit.meshes.items():
             stl_name, ply_name = f"{name}_preview.stl", f"{name}_preview.ply"
             save_mesh(mesh, dest / stl_name)
             save_mesh(mesh, dest / ply_name)
             generated_meshes[name] = stl_name
             mesh_files[name] = {"stl": stl_name, "ply": ply_name}
-            model_parameters[name] = {
-                "shape_source": "SSM population mean (all PCA coefficients zero)",
-                "pca_coefficients": coeffs.tolist(),
-                "fitted_to_uploaded_xray": False,
+            vertices = np.asarray(mesh.vertices, dtype=np.float64)
+            geometry_stats[name] = {
+                "vertex_count": int(len(vertices)),
+                "face_count": int(len(mesh.faces)),
+                "bounds_native_units": np.asarray(mesh.bounds).tolist(),
+                "centroid_native_units": np.asarray(mesh.centroid).tolist(),
+                "extents_native_units": np.asarray(mesh.extents).tolist(),
+                "surface_area_native_units_squared": float(mesh.area),
+                "is_watertight": bool(mesh.is_watertight),
+                "finite_vertices": bool(np.all(np.isfinite(vertices))),
             }
 
+        overlay_name = "fit_overlay.png"
+        PILImage.fromarray(fit.overlay).save(dest / overlay_name)
+        evidence_files: dict[str, str] = {}
+        for name, evidence in fit.evidence_masks.items():
+            filename = f"{name}_image_evidence.png"
+            PILImage.fromarray((evidence.astype(np.uint8) * 255)).save(dest / filename)
+            evidence_files[name] = filename
+        history_name = "optimization_history.json"
+        (dest / history_name).write_text(
+            json.dumps(
+                {
+                    "initial_objective": fit.initial_objective,
+                    "final_objective": fit.final_objective,
+                    "history": fit.optimization_history,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        with (dest / "optimization_history.csv").open("w", newline="", encoding="utf-8") as history_file:
+            columns = ["eval", "total_loss"] + [f"{name}_loss" for name in fit.meshes]
+            writer = csv.DictWriter(history_file, fieldnames=columns)
+            writer.writeheader()
+            writer.writerows(fit.optimization_history)
+
+        model_parameters = {
+            name: {
+                "shape_source": "SSM synthesized from fitted PCA coefficients",
+                "fitted_to_uploaded_xray": True,
+                **fit.parameters[name],
+            }
+            for name in fit.meshes
+        }
         meta = {
             "id": jid,
             "created_at": JOBS[jid]["created_at"],
             "mode": "experimental_preview",
-            "workflow_type": "uploaded_xray_preprocessing_and_ssm_preview",
-            "is_reconstruction": False,
-            "reconstruction_status": "preview_only_no_2d3d_fit",
+            "workflow_type": "single_view_image_conditioned_ssm_fit",
+            "is_reconstruction": True,
+            "preview_only": False,
+            "image_conditioned_fit": True,
+            "reconstruction_status": "image_conditioned_uncalibrated_candidate",
             "bone_mode": bone,
             "synthetic_demo": False,
             "ssm_provenance": "University of Denver registered coordinate PCA",
+            "final_loss": fit.final_objective,
             "input_images": input_images,
             "preprocessed_images": preprocessed_images,
             "preprocessing": preprocessing_details,
+            "fitting_view": fit_view,
+            "fitting": {
+                "executed": True,
+                "converged": fit.converged,
+                "objective_improved": fit.final_objective < fit.initial_objective,
+                "initial_objective": fit.initial_objective,
+                "final_objective": fit.final_objective,
+                "objective_improvement": fit.initial_objective - fit.final_objective,
+                "iterations": fit.iterations,
+                "evaluations": fit.evaluations,
+                "initial_parameters": fit.initial_parameters,
+                "final_parameters": fit.parameters,
+                "image_features": fit.image_features,
+                "evidence_files": evidence_files,
+                "overlay_file": overlay_name,
+                "optimization_history_file": history_name,
+            },
             "generated_meshes": generated_meshes,
             "mesh_files": mesh_files,
             "model_parameters": model_parameters,
-            "model_coordinate_units": "unverified model-native units",
+            "mesh_geometry": geometry_stats,
+            "model_coordinate_units": "unknown model-native units",
             "physical_calibration_ready": False,
+            "is_underconstrained": True,
+            "relative_positioning": {
+                **fit.positioning,
+                "verification": "estimated_unverified",
+                "basis": "image-space bone regions and minimum-magnitude collision-free depth offset",
+            },
             "warnings": warnings,
         }
         (dest / "reconstruction_metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         with LOCK:
-            JOBS[jid].update({"status": "completed", "stage": "Experimental preview ready; no reconstruction fit was performed", "result": meta, "logs": warnings})
+            JOBS[jid].update({"status": "completed", "stage": "Image-conditioned uncalibrated candidate fit completed", "result": meta, "logs": warnings})
     except Exception as exc:
         with LOCK:
             JOBS[jid].update({"status": "failed", "stage": "Experimental preview failed", "error": str(exc), "logs": []})

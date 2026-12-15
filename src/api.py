@@ -7,6 +7,7 @@ candidate meshes and never claim a calibrated clinical reconstruction.
 
 from __future__ import annotations
 
+import csv
 import json
 import uuid
 import threading
@@ -146,28 +147,60 @@ def _process_session(
 
         if mode == "experimental":
             # No millimetre camera, DRR attenuation, SID, or SOD assumptions are used here.
-            fit = fit_single_view(processed, {"femur": femur, "tibia": tibia})
+            fit = fit_single_view(processed, {"femur": femur, "tibia": tibia}, max_iter=8)
             meshes = fit.meshes
             meta["status"] = "experimental_fitted"
             meta["workflow"] = "single-view arbitrary-unit edge/silhouette fitting"
+            meta["image_conditioned_fit"] = True
+            meta["underconstrained"] = True
+            meta["relative_positioning"] = fit.positioning
+            meta["final_loss"] = fit.final_objective
             meta["warnings"].extend([
                 *fit.warnings,
-                "Mesh coordinates are not asserted to be millimetres or physically calibrated.",
+                "Mesh coordinates use unknown model-native units and are not physically calibrated.",
             ])
             meta["fitting"] = {
                 "initial_objective": fit.initial_objective,
                 "final_objective": fit.final_objective,
+                "objective_improvement": fit.initial_objective - fit.final_objective,
+                "objective_improved": fit.final_objective < fit.initial_objective,
                 "iterations": fit.iterations,
                 "evaluations": fit.evaluations,
                 "converged": fit.converged,
                 "image_features": fit.image_features,
                 "initial_parameters": fit.initial_parameters,
                 "final_parameters": fit.parameters,
+                "positioning": fit.positioning,
             }
             meta["estimated_model_parameters"] = fit.parameters
             overlay_path = session / "fit_overlay.png"
             Image.fromarray(fit.overlay).save(overlay_path)
             meta["files"]["fit_overlay"] = f"/api/reconstructions/{reconstruction_id}/files/{overlay_path.name}"
+            evidence_files = {}
+            for name, evidence in fit.evidence_masks.items():
+                evidence_path = session / f"{name}_image_evidence.png"
+                Image.fromarray((evidence.astype(np.uint8) * 255)).save(evidence_path)
+                evidence_files[name] = f"/api/reconstructions/{reconstruction_id}/files/{evidence_path.name}"
+            history_json = session / "optimization_history.json"
+            history_json.write_text(
+                json.dumps(
+                    {
+                        "initial_objective": fit.initial_objective,
+                        "final_objective": fit.final_objective,
+                        "history": fit.optimization_history,
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            with (session / "optimization_history.csv").open("w", newline="", encoding="utf-8") as history_file:
+                columns = ["eval", "total_loss"] + [f"{name}_loss" for name in meshes]
+                writer = csv.DictWriter(history_file, fieldnames=columns)
+                writer.writeheader()
+                writer.writerows(fit.optimization_history)
+            meta["fitting"]["evidence_files"] = evidence_files
+            meta["fitting"]["optimization_history_json"] = f"/api/reconstructions/{reconstruction_id}/files/{history_json.name}"
+            meta["fitting"]["optimization_history_csv"] = f"/api/reconstructions/{reconstruction_id}/files/optimization_history.csv"
         else:
             # The safety gate is enforced before entering the existing optimizer.
             geometry = _geometry_from_payload(geometry_json, "AP", processed.original.shape[1], processed.original.shape[0])
@@ -193,6 +226,15 @@ def _process_session(
             save_mesh(mesh, session / filename)
             meta["files"][f"{bone}_mesh"] = f"/api/reconstructions/{reconstruction_id}/files/{filename}"
             meta.setdefault("mesh_validation", {})[bone] = asdict(validation)
+            meta.setdefault("mesh_geometry", {})[bone] = {
+                "vertex_count": int(len(mesh.vertices)),
+                "face_count": int(len(mesh.faces)),
+                "bounds_native_units": np.asarray(mesh.bounds).tolist(),
+                "centroid_native_units": np.asarray(mesh.vertices, dtype=np.float64).mean(axis=0).tolist(),
+                "extents_native_units": np.asarray(mesh.extents).tolist(),
+                "surface_area_native_units_squared": float(mesh.area),
+                "is_watertight": bool(mesh.is_watertight),
+            }
         meta["completed_at"] = _now()
     except Exception as exc:  # Persist failure details for polling clients.
         meta["status"] = "failed"
