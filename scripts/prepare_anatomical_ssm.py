@@ -152,6 +152,20 @@ def fit(bone: str, subjects: list[str], meshes: list[InpMesh], limit: int | None
         bone, shapes, reference, gpa_normalize_scale=False, variance_threshold=None,
         training_metadata=meta,
         coordinate_system={"name": "DU registered coordinate frame", "units": "unknown", "axes": "unverified"})
+    # Save the source-to-GPA map, including the per-subject centering operation.
+    # The transform is diagnostic/coordinate metadata; physical axes and units
+    # remain unverified and no paired-frame claim is inferred from these maps.
+    source_to_gpa = []
+    for sid, shape, centered_transform in zip(selected, shapes, gpa.transforms):
+        center = np.mean(shape, axis=0)
+        transform = np.asarray(centered_transform, dtype=np.float64).copy()
+        transform[:3, 3] -= transform[:3, :3] @ center
+        source_to_gpa.append({"subject_id": subjects[sid], "matrix": transform.tolist()})
+    ssm.training_metadata.update({
+        "gpa_transform_subject_ids": [subjects[i] for i in selected],
+        "gpa_source_to_aligned_matrices": source_to_gpa,
+        "gpa_alignment_note": "Per-bone GPA maps include shape centering and rotation; these do not establish a verified paired femur/tibia frame.",
+    })
     # In-sample PCA reconstruction error using all available modes for the pilot,
     # or the smallest 95%-variance component count for the full collection.
     k95 = int(np.searchsorted(ssm.cumulative_variance_ratio, .95) + 1)
@@ -219,6 +233,13 @@ def main() -> None:
         mapping = metadata_mapping(subjects)
         results[bone] = audit
         data[bone] = (subjects, meshes, mapping)
+    femur_ids, tibia_ids = data["femur"][0], data["tibia"][0]
+    if femur_ids != tibia_ids:
+        raise ValueError(
+            "Paired femur/tibia subject IDs differ; refusing to build independently ordered models. "
+            f"Femur-only={sorted(set(femur_ids) - set(tibia_ids))}; "
+            f"tibia-only={sorted(set(tibia_ids) - set(femur_ids))}"
+        )
     (REPORT / "correspondence_validation.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     if args.stage == "full" and any(r["zero_area_triangle_fraction_all_subjects"] > 0 for r in results.values()):
         raise ValueError("Geometric validity gate failed: zero-area surface triangles detected; refusing to write final SSMs")

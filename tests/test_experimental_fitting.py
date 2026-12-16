@@ -5,11 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from src.config import ImageProcessingConfig
 from src.experimental_fitting import (
     ArbitraryUnitProjector,
     _resolve_depth_intersection,
+    extract_matching_features,
     fit_single_view,
 )
 from src.image_processing import preprocess_xray
@@ -60,6 +62,47 @@ def test_image_changes_influence_pose_and_objective() -> None:
     assert second.final_objective <= second.initial_objective
     assert first.parameters != second.parameters
     assert any(np.linalg.norm(mesh.vertices - models[name].get_mean_vertices()) > 1e-3 for name, mesh in first.meshes.items())
+    assert first.parameters["femur"]["shared_knee_pose"] == first.parameters["tibia"]["shared_knee_pose"]
+    assert first.parameters["tibia"]["relative_tibia_pose"][0] == 0.0
+    assert abs(first.parameters["tibia"]["relative_tibia_pose"][2]) <= 0.40
+    assert first.parameters["femur"]["num_modes_optimized"] > 3
+    assert "observed_joint_gap_px" in first.positioning
+
+
+def test_fitter_does_not_mutate_preprocessed_segmentation_evidence() -> None:
+    processed = _processed(0)
+    edges = np.asarray(processed.edges).copy()
+    edge_weights = np.asarray(processed.edge_weights).copy()
+    distance_transform = np.asarray(processed.distance_transform).copy()
+    contours = [np.asarray(contour).copy() for contour in processed.contours]
+    contour_points = np.asarray(processed.contour_points).copy()
+
+    extract_matching_features(processed)
+
+    np.testing.assert_array_equal(processed.edges, edges)
+    np.testing.assert_array_equal(processed.edge_weights, edge_weights)
+    np.testing.assert_array_equal(processed.distance_transform, distance_transform)
+    np.testing.assert_array_equal(processed.contour_points, contour_points)
+    assert len(processed.contours) == len(contours)
+    for actual, expected in zip(processed.contours, contours):
+        np.testing.assert_array_equal(actual, expected)
+
+
+def test_paired_centroid_offsets_survive_shared_scene_transform() -> None:
+    models = _models()
+    scale = 0.25
+    projectors = {
+        name: ArbitraryUnitProjector(models[name], (64, 64), scale)
+        for name in ("femur", "tibia")
+    }
+    shared = np.array([0.03, -0.04, 0.1, -0.2, 0.05])
+    relative = np.zeros(3)
+    femur = projectors["femur"].mesh(np.zeros(2), shared)
+    tibia = projectors["tibia"].mesh(np.zeros(2), shared, relative)
+    expected = Rotation.from_euler("xyz", shared[2:5]).apply(
+        models["femur"].mean_anatomical_centroid - models["tibia"].mean_anatomical_centroid
+    )
+    np.testing.assert_allclose(femur.vertices.mean(axis=0) - tibia.vertices.mean(axis=0), expected, atol=1e-5)
 
 
 def test_fitting_reports_missing_features() -> None:

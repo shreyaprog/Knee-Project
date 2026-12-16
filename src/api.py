@@ -147,7 +147,7 @@ def _process_session(
 
         if mode == "experimental":
             # No millimetre camera, DRR attenuation, SID, or SOD assumptions are used here.
-            fit = fit_single_view(processed, {"femur": femur, "tibia": tibia}, max_iter=8)
+            fit = fit_single_view(processed, {"femur": femur, "tibia": tibia}, max_iter=12)
             meshes = fit.meshes
             meta["status"] = "experimental_fitted"
             meta["workflow"] = "single-view arbitrary-unit edge/silhouette fitting"
@@ -194,7 +194,9 @@ def _process_session(
                 encoding="utf-8",
             )
             with (session / "optimization_history.csv").open("w", newline="", encoding="utf-8") as history_file:
-                columns = ["eval", "total_loss"] + [f"{name}_loss" for name in meshes]
+                columns = ["eval", "total_loss"] + [f"{name}_loss" for name in meshes] + [
+                    "observed_joint_gap_px", "projected_joint_gap_px", "joint_gap_loss"
+                ]
                 writer = csv.DictWriter(history_file, fieldnames=columns)
                 writer.writeheader()
                 writer.writerows(fit.optimization_history)

@@ -49,3 +49,17 @@ def test_model_frame_mapping_requires_proper_rotation_and_evidence():
     assert not unverified.verified_for_physical_projection
 
 
+def test_shared_transform_maps_paired_centroid_offset_without_translation():
+    rotation = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+    mapping = ModelToProjectionTransform(
+        scale_to_mm=2.0,
+        rotation=rotation,
+        translation_mm=(40.0, -12.0, 7.0),
+        source_units="native",
+    )
+    femur = np.array([3.0, 8.0, -2.0])
+    tibia = np.array([-1.0, 5.0, 4.0])
+    mapped_delta = mapping.transform_points(femur[None, :])[0] - mapping.transform_points(tibia[None, :])[0]
+    np.testing.assert_allclose(mapped_delta, mapping.transform_offset(femur - tibia))
+
+

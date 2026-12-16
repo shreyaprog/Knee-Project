@@ -233,12 +233,12 @@ def run_experimental_preview(jid: str, dest: Path, bone: str, input_images: dict
             for name in needed
         }
         fit_view = next(iter(processed_views))
-        fit = fit_single_view(processed_views[fit_view], ssms, max_iter=8)
+        fit = fit_single_view(processed_views[fit_view], ssms, max_iter=12)
         warnings = [
             *fit.warnings,
             *processed_views[fit_view].warnings,
             "Fit coordinates are model-native arbitrary units; physical units, axes, and camera geometry are unverified.",
-            "Single-view fitting is underconstrained. The collision-free depth offset is an estimate, not anatomical validation.",
+            "Single-view fitting is underconstrained. Relative depth is inferred from saved paired centroids; units, axes, and anatomical validity are unverified.",
         ]
         generated_meshes: dict[str, str] = {}
         mesh_files: dict[str, dict[str, str]] = {}
@@ -281,7 +281,9 @@ def run_experimental_preview(jid: str, dest: Path, bone: str, input_images: dict
             encoding="utf-8",
         )
         with (dest / "optimization_history.csv").open("w", newline="", encoding="utf-8") as history_file:
-            columns = ["eval", "total_loss"] + [f"{name}_loss" for name in fit.meshes]
+            columns = ["eval", "total_loss"] + [f"{name}_loss" for name in fit.meshes] + [
+                "observed_joint_gap_px", "projected_joint_gap_px", "joint_gap_loss"
+            ]
             writer = csv.DictWriter(history_file, fieldnames=columns)
             writer.writeheader()
             writer.writerows(fit.optimization_history)
@@ -337,7 +339,7 @@ def run_experimental_preview(jid: str, dest: Path, bone: str, input_images: dict
             "relative_positioning": {
                 **fit.positioning,
                 "verification": "estimated_unverified",
-                "basis": "image-space bone regions and minimum-magnitude collision-free depth offset",
+                "basis": "saved paired SSM centroids plus image-space-fitted vertical joint-gap shift and in-plane rotation; shared axes and depth remain unverified",
             },
             "warnings": warnings,
         }

@@ -399,6 +399,10 @@ class KneeReconstructor:
         for bone in bone_names:
             base = self.ssms[bone].synthesize_mesh(coeffs[bone], clamp=True)
             if self.model_to_projection_transform is not None:
+                # GPA-centered SSM means omit the original per-bone origin.
+                # Reinsert it before applying the same model-to-world mapping
+                # so the shared mapping preserves the paired centroid offset.
+                base.apply_translation(self.ssms[bone].mean_anatomical_centroid)
                 base = self.model_to_projection_transform.transform_mesh(base)
             pose = poses[bone]
             meshes[bone] = transform_mesh(
@@ -478,6 +482,7 @@ class KneeReconstructor:
 
             # Pose regularization: weak deviation penalty around prior pose
             pose_penalties = []
+            pose_deviations: Dict[str, np.ndarray] = {}
             for b in bone_names:
                 p_vec = np.concatenate(
                     [
@@ -485,10 +490,21 @@ class KneeReconstructor:
                         np.asarray(poses[b].rotation_deg) / self.ROT_SCALE_DEG,
                     ]
                 )
-                pose_penalties.append(float(np.mean((p_vec - prior_pose_vec[b]) ** 2)))
+                deviation = p_vec - prior_pose_vec[b]
+                pose_deviations[b] = deviation
+                pose_penalties.append(float(np.mean(deviation ** 2)))
             l_pose = float(np.mean(pose_penalties))
+            if "femur" in pose_deviations and "tibia" in pose_deviations:
+                # Penalize relative drift while leaving the image objective free
+                # to change the joint gap; this is a soft paired-pose prior.
+                l_joint = float(np.mean((pose_deviations["femur"] - pose_deviations["tibia"]) ** 2))
+            else:
+                l_joint = 0.0
 
-            total_loss = total_img_loss + weights.w_shape * l_shape + weights.w_pose * l_pose
+            total_loss = (
+                total_img_loss + weights.w_shape * l_shape + weights.w_pose * l_pose
+                + weights.w_joint * l_joint
+            )
             if not np.isfinite(total_loss):
                 logger.warning("%s evaluation %d produced non-finite loss.", phase_name, eval_counter["n"])
                 total_loss = 1e6
@@ -506,6 +522,7 @@ class KneeReconstructor:
                 "l_gradient": mean_grad,
                 "l_shape": l_shape,
                 "l_pose": l_pose,
+                "l_joint": l_joint,
                 "elapsed_s": float(time.perf_counter() - t_start),
             }
             for b in bone_names:

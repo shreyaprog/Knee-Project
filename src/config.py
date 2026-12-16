@@ -158,6 +158,7 @@ class LossWeightsConfig:
     w_gradient: float = 0.4  # Normalized gradient correlation disagreement
     w_shape: float = 0.02  # Mahalanobis / prior penalty on normalized PCA coefficients
     w_pose: float = 0.001  # Weak prior penalty on excessive pose deviation
+    w_joint: float = 0.002  # Soft prior preserving paired femur/tibia pose while allowing image-driven gap changes
 
 
 @dataclass

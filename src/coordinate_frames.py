@@ -56,6 +56,17 @@ class ModelToProjectionTransform:
             self.translation_mm, dtype=np.float64
         )
 
+    def transform_offset(self, offset: Sequence[float]) -> np.ndarray:
+        """Map a relative offset with the shared scale/rotation, without origin translation.
+
+        This is the operation required for a paired femur/tibia centroid delta:
+        the same world translation must cancel for both bones.
+        """
+        vector = np.asarray(offset, dtype=np.float64)
+        if vector.shape != (3,) or not np.all(np.isfinite(vector)):
+            raise ValueError("offset must be a finite 3-vector.")
+        return self.scale_to_mm * (np.asarray(self.rotation, dtype=np.float64) @ vector)
+
     def transform_mesh(self, mesh: trimesh.Trimesh) -> trimesh.Trimesh:
         result = mesh.copy()
         matrix = np.eye(4, dtype=np.float64)

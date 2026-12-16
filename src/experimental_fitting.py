@@ -1,4 +1,4 @@
-"""Image-conditioned, explicitly uncalibrated single-view SSM fitting.
+﻿"""Image-conditioned, explicitly uncalibrated single-view SSM fitting.
 
 This module intentionally does not use :mod:`src.drr`.  DRR rendering in this
 project models millimetre geometry and attenuation, while this experiment has
@@ -40,29 +40,37 @@ class ExperimentalFitResult:
 
 
 def extract_matching_features(processed: ProcessedXRay) -> Dict[str, Any]:
-    """Combine radiograph edges and bright-region boundaries into bone evidence."""
+    """Partition the existing edge map at its strongest central joint valley.
+
+    This consumes ``ProcessedXRay.edges`` exactly as produced by the existing
+    preprocessing/edge-extraction pipeline. It does not alter those outputs or
+    introduce a replacement segmentation algorithm.
+    """
     edges = np.asarray(processed.edges, dtype=bool)
     if not np.any(edges):
         edges = np.asarray(processed.gradient_magnitude, dtype=np.float32) > 0.20
     if not np.any(edges):
         raise ValueError("The preprocessed image contains no usable boundary or gradient features.")
 
-    intensity = np.asarray(processed.denoised, dtype=np.float32)
-    valid = intensity > max(float(np.percentile(intensity, 5)), 0.01)
-    if np.count_nonzero(valid) < 16:
-        raise ValueError("The preprocessed image does not contain enough non-padding pixels for bone evidence.")
-    bright_threshold = float(np.percentile(intensity[valid], 72.0))
-    bright = ((intensity >= bright_threshold) & valid).astype(np.uint8)
-    bright = cv2.morphologyEx(
-        bright, cv2.MORPH_CLOSE, np.ones((3, 3), dtype=np.uint8)
-    )
-    bright_boundary = cv2.morphologyEx(
-        bright, cv2.MORPH_GRADIENT, np.ones((3, 3), dtype=np.uint8)
-    ).astype(bool)
-    evidence = edges | bright_boundary
+    evidence = edges.copy()
     ys, xs = np.where(evidence)
     y_min, y_max = int(ys.min()), int(ys.max())
-    split = int(round((y_min + y_max) * 0.5))
+    row_counts = np.count_nonzero(evidence, axis=1)
+    span = max(y_max - y_min, 1)
+    search_lo = max(y_min + 1, int(round(y_min + 0.38 * span)))
+    search_hi = min(y_max - 1, int(round(y_min + 0.62 * span)))
+    if search_hi < search_lo:
+        search_lo, search_hi = y_min, y_max
+    split = int(search_lo + np.argmin(row_counts[search_lo : search_hi + 1]))
+    valley = row_counts[search_lo : search_hi + 1]
+    threshold = max(1.0, float(np.percentile(valley, 25)))
+    gap_lo = split
+    gap_hi = split
+    while gap_lo > search_lo and row_counts[gap_lo - 1] <= threshold:
+        gap_lo -= 1
+    while gap_hi < search_hi and row_counts[gap_hi + 1] <= threshold:
+        gap_hi += 1
+    observed_joint_gap_px = max(0, gap_hi - gap_lo + 1)
     regions: Dict[str, Tuple[np.ndarray, np.ndarray, list[int]]] = {}
     for name, lo, hi in (
         ("femur", y_min, split),
@@ -84,9 +92,10 @@ def extract_matching_features(processed: ProcessedXRay) -> Dict[str, Any]:
         "edges": evidence,
         "edge_count": int(np.count_nonzero(evidence)),
         "canny_edge_count": int(np.count_nonzero(edges)),
-        "bright_boundary_count": int(np.count_nonzero(bright_boundary)),
-        "bright_threshold": bright_threshold,
         "joint_split_row": split,
+        "observed_joint_gap_px": observed_joint_gap_px,
+        "bone_regions": {name: region[2] for name, region in regions.items()},
+        "bone_evidence_counts": {name: int(np.count_nonzero(region[0])) for name, region in regions.items()},
         "bbox": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
         "regions": regions,
     }
@@ -100,43 +109,65 @@ class ArbitraryUnitProjector:
         ssm: StatisticalShapeModel,
         image_shape: Tuple[int, int],
         pixels_per_native_unit: float,
+        native_center_offset: np.ndarray | None = None,
     ) -> None:
         self.ssm = ssm
         self.height, self.width = image_shape
         if not np.isfinite(pixels_per_native_unit) or pixels_per_native_unit <= 0:
             raise ValueError("The shared projection scale must be finite and positive.")
         self.pixels_per_native_unit = float(pixels_per_native_unit)
+        self.native_center_offset = np.asarray(
+            ssm.mean_anatomical_centroid if native_center_offset is None else native_center_offset,
+            dtype=np.float64,
+        ).reshape(3)
 
     def _native_vertices(self, standardized_coefficients: np.ndarray) -> np.ndarray:
         stds = np.sqrt(np.maximum(self.ssm.eigenvalues[: len(standardized_coefficients)], 1e-12))
         return self.ssm.synthesize_vertices(standardized_coefficients * stds, clamp=True)
 
-    def vertices(self, coefficients: np.ndarray, pose: np.ndarray) -> np.ndarray:
+    def vertices(
+        self, coefficients: np.ndarray, shared_pose: np.ndarray,
+        relative_pose: np.ndarray | None = None,
+    ) -> np.ndarray:
         mesh_vertices = self._native_vertices(coefficients)
         local = mesh_vertices - mesh_vertices.mean(axis=0)
-        rotated = Rotation.from_euler("xyz", pose[2:5], degrees=False).apply(local)
-        u = self.width * (0.5 + pose[0]) + rotated[:, 0] * self.pixels_per_native_unit
-        v = self.height * (0.5 + pose[1]) - rotated[:, 2] * self.pixels_per_native_unit
+        shared = np.asarray(shared_pose, dtype=np.float64)
+        relative = np.zeros(3, dtype=np.float64) if relative_pose is None else np.asarray(relative_pose, dtype=np.float64)
+        if len(shared) != 5 or len(relative) != 3:
+            raise ValueError("Expected a 5-parameter shared pose and 3-parameter relative pose.")
+        global_rotation = Rotation.from_euler("xyz", shared[2:5], degrees=False)
+        relative_rotation = Rotation.from_euler("y", relative[2], degrees=False)
+        rotated = global_rotation.apply(self.native_center_offset) + global_rotation.apply(relative_rotation.apply(local))
+        u = self.width * (0.5 + shared[0] + relative[0]) + rotated[:, 0] * self.pixels_per_native_unit
+        v = self.height * (0.5 + shared[1] + relative[1]) - rotated[:, 2] * self.pixels_per_native_unit
         return np.column_stack([u, v])
 
-    def mesh(self, coefficients: np.ndarray, pose: np.ndarray) -> Any:
-        """Synthesize a mesh from fitted SSM parameters and arbitrary pose."""
+    def mesh(
+        self, coefficients: np.ndarray, shared_pose: np.ndarray,
+        relative_pose: np.ndarray | None = None,
+    ) -> Any:
+        """Synthesize in one shared scene frame plus an estimated tibial pose."""
         import trimesh
 
         vertices = self._native_vertices(coefficients)
-        center = vertices.mean(axis=0)
-        rotated = Rotation.from_euler("xyz", pose[2:5], degrees=False).apply(vertices - center)
-        rotated += np.array(
-            [
-                pose[0] * self.width / self.pixels_per_native_unit,
-                0.0,
-                -pose[1] * self.height / self.pixels_per_native_unit,
-            ]
-        )
+        local = vertices - vertices.mean(axis=0)
+        shared = np.asarray(shared_pose, dtype=np.float64)
+        relative = np.zeros(3, dtype=np.float64) if relative_pose is None else np.asarray(relative_pose, dtype=np.float64)
+        global_rotation = Rotation.from_euler("xyz", shared[2:5], degrees=False)
+        relative_rotation = Rotation.from_euler("y", relative[2], degrees=False)
+        rotated = global_rotation.apply(self.native_center_offset) + global_rotation.apply(relative_rotation.apply(local))
+        rotated += np.array([
+            (shared[0] + relative[0]) * self.width / self.pixels_per_native_unit,
+            0.0,
+            -(shared[1] + relative[1]) * self.height / self.pixels_per_native_unit,
+        ])
         return trimesh.Trimesh(vertices=rotated, faces=self.ssm.reference_faces.copy(), process=False)
 
-    def mask(self, coefficients: np.ndarray, pose: np.ndarray) -> np.ndarray:
-        projected = np.rint(self.vertices(coefficients, pose)).astype(np.int32)
+    def mask(
+        self, coefficients: np.ndarray, shared_pose: np.ndarray,
+        relative_pose: np.ndarray | None = None,
+    ) -> np.ndarray:
+        projected = np.rint(self.vertices(coefficients, shared_pose, relative_pose)).astype(np.int32)
         valid = (
             (projected[:, 0] >= -self.width)
             & (projected[:, 0] <= 2 * self.width)
@@ -161,19 +192,31 @@ def _objective(
     names: Sequence[str],
     regions: Mapping[str, Tuple[np.ndarray, np.ndarray, list[int]]],
     modes: Mapping[str, int],
-) -> Tuple[float, Dict[str, float]]:
-    idx = 0
+    observed_joint_gap_px: float = 0.0,
+) -> Tuple[float, Dict[str, float], Dict[str, float]]:
+    shared_pose = np.asarray(theta[:5], dtype=np.float64)
+    idx = 5
+    relative_pose = np.zeros(3, dtype=np.float64)
+    has_pair = "femur" in names and "tibia" in names
+    if has_pair:
+        relative_pose[1] = float(theta[idx])
+        relative_pose[2] = float(theta[idx + 1])
+        idx += 2
     bone_losses: Dict[str, float] = {}
+    projected_rows: Dict[str, Tuple[int, int]] = {}
     for name in names:
         projector = projectors[name]
         k = modes[name]
-        pose = theta[idx : idx + 5]
-        idx += 5
         coeffs = theta[idx : idx + k]
         idx += k
         target_edges, target_distance, _ = regions[name]
-        model_edges = _boundary(projector.mask(coeffs, pose))
-        prior = 0.01 * float(np.mean(coeffs * coeffs)) + 0.0005 * float(np.sum(pose[2:5] ** 2))
+        bone_relative = relative_pose if name == "tibia" else None
+        silhouette = projector.mask(coeffs, shared_pose, bone_relative)
+        model_edges = _boundary(silhouette)
+        rows = np.where(silhouette)[0]
+        if len(rows):
+            projected_rows[name] = (int(rows.min()), int(rows.max()))
+        prior = 0.01 * float(np.mean(coeffs * coeffs))
         if not np.any(model_edges):
             bone_losses[name] = 10.0 + prior
             continue
@@ -181,8 +224,21 @@ def _objective(
         diag = max(np.hypot(*target_edges.shape), 1.0)
         forward = float(np.mean(target_distance[model_edges])) / diag
         backward = float(np.mean(model_distance[target_edges])) / diag
-        bone_losses[name] = 0.65 * forward + 0.35 * backward + prior
-    return float(np.mean(list(bone_losses.values()))), bone_losses
+        bone_losses[name] = 0.5 * forward + 0.5 * backward + prior
+    joint_details: Dict[str, float] = {}
+    joint_loss = 0.0
+    if has_pair and all(name in projected_rows for name in ("femur", "tibia")):
+        h, w = next(iter(projectors.values())).height, next(iter(projectors.values())).width
+        predicted_gap = max(0, projected_rows["tibia"][0] - projected_rows["femur"][1] - 1)
+        diagonal = max(float(np.hypot(h, w)), 1.0)
+        joint_loss = abs(predicted_gap - observed_joint_gap_px) / diagonal
+        joint_details = {
+            "observed_joint_gap_px": float(observed_joint_gap_px),
+            "projected_joint_gap_px": float(predicted_gap),
+            "joint_gap_loss": float(joint_loss),
+        }
+    total = float(np.mean(list(bone_losses.values())) + 0.35 * joint_loss)
+    return total, bone_losses, joint_details
 
 
 def _resolve_depth_intersection(meshes: Dict[str, Any]) -> Dict[str, Any]:
@@ -324,10 +380,19 @@ def _resolve_depth_intersection(meshes: Dict[str, Any]) -> Dict[str, Any]:
 def fit_single_view(
     processed: ProcessedXRay,
     ssms: Mapping[str, StatisticalShapeModel],
-    max_iter: int = 18,
-    resolve_intersections: bool = True,
+    max_iter: int = 12,
+    resolve_intersections: bool = False,
 ) -> ExperimentalFitResult:
-    """Fit femur/tibia normalized pose and PCA coefficients to one X-ray edge map."""
+    """Fit bone shapes under a shared knee pose and image-estimated joint relation.
+
+    The shared projection pose keeps both bones in one scene frame. The tibia
+    receives an image-estimated vertical adjustment for the visible joint gap
+    and an in-plane rotation supported by the bone contours; lateral placement
+    remains shared. The out-of-plane relation is unobservable in one AP view.
+    Saved Denver pre-GPA centroid offsets provide weakly trusted native-frame
+    placement, but physical axes and units are unverified and AP data cannot
+    identify depth.
+    """
     features = extract_matching_features(processed)
     names = [name for name in ("femur", "tibia") if name in ssms]
     if not names:
@@ -343,79 +408,102 @@ def fit_single_view(
     if not np.isfinite(pixels_per_native_unit) or pixels_per_native_unit <= 0:
         raise ValueError("Could not estimate a shared projection scale from the bone evidence.")
     projectors = {
-        name: ArbitraryUnitProjector(ssms[name], processed.preprocessed.shape, pixels_per_native_unit)
+        name: ArbitraryUnitProjector(
+            ssms[name], processed.preprocessed.shape, pixels_per_native_unit,
+            native_center_offset=ssms[name].mean_anatomical_centroid,
+        )
         for name in names
     }
-    modes = {name: min(3, ssms[name].num_modes) for name in names}
-    x0: list[float] = []
-    bounds: list[Tuple[float, float]] = []
+    mode_limits = {"femur": 6, "tibia": 8}
+    modes = {name: min(mode_limits.get(name, 6), ssms[name].num_modes) for name in names}
+    target_translations: Dict[str, np.ndarray] = {}
     for name in names:
         region_bbox = features["regions"][name][2]
-        x0_center = ((region_bbox[0] + region_bbox[2]) * 0.5 / max(w, 1)) - 0.5
-        y0_center = ((region_bbox[1] + region_bbox[3]) * 0.5 / max(h, 1)) - 0.5
-        x0.extend(
-            [
-                float(np.clip(x0_center, -0.35, 0.35)),
-                float(np.clip(y0_center, -0.35, 0.35)),
-                0.0,
-                0.0,
-                0.0,
-            ]
-        )
-        bounds.extend([(-0.42, 0.42), (-0.42, 0.42), (-0.65, 0.65), (-0.45, 0.45), (-0.45, 0.45)])
+        target_x = 0.5 * (region_bbox[0] + region_bbox[2])
+        target_y = 0.5 * (region_bbox[1] + region_bbox[3])
+        native_center = projectors[name].native_center_offset
+        target_translations[name] = np.array([
+            (target_x - 0.5 * w - native_center[0] * pixels_per_native_unit) / w,
+            (0.5 * h - target_y - native_center[2] * pixels_per_native_unit) / h,
+        ])
+    shared_initial = np.mean(list(target_translations.values()), axis=0)
+    x0: list[float] = [float(shared_initial[0]), float(shared_initial[1]), 0.0, 0.0, 0.0]
+    bounds: list[Tuple[float, float]] = [(-0.45, 0.45), (-0.45, 0.45), (-0.55, 0.55), (-0.45, 0.45), (-0.45, 0.45)]
+    has_pair = "femur" in names and "tibia" in names
+    relative_initial = np.zeros(3, dtype=np.float64)
+    if has_pair:
+        relative_initial[1] = target_translations["tibia"][1] - shared_initial[1]
+        x0.extend([float(relative_initial[1]), 0.0])
+        bounds.extend([(-0.28, 0.28), (-0.40, 0.40)])
+    for name in names:
         x0.extend([0.0] * modes[name])
         bounds.extend([(-3.0, 3.0)] * modes[name])
     regions = features["regions"]
     optimization_history: list[Dict[str, Any]] = []
 
     def objective(theta: np.ndarray) -> float:
-        total, by_bone = _objective(theta, projectors, names, regions, modes)
+        total, by_bone, joint = _objective(
+            theta, projectors, names, regions, modes, features["observed_joint_gap_px"]
+        )
         optimization_history.append(
             {
                 "eval": len(optimization_history) + 1,
                 "total_loss": total,
                 **{f"{name}_loss": loss for name, loss in by_bone.items()},
+                **joint,
             }
         )
         return total
 
-    initial, initial_bone_losses = _objective(
-        np.asarray(x0, dtype=np.float64), projectors, names, regions, modes
+    initial_theta = np.asarray(x0, dtype=np.float64)
+    initial, initial_bone_losses, _ = _objective(
+        initial_theta, projectors, names, regions, modes, features["observed_joint_gap_px"]
     )
     result = minimize(
         objective,
-        np.asarray(x0, dtype=np.float64),
+        initial_theta,
         method="Powell",
         bounds=bounds,
-        options={"maxiter": int(max_iter), "xtol": 0.01, "ftol": 1e-5, "disp": False},
+        options={"maxiter": int(max_iter), "xtol": 0.005, "ftol": 1e-6, "disp": False},
     )
     if not np.isfinite(result.fun):
         raise RuntimeError("Experimental image-space fitting produced a non-finite objective.")
     if float(result.fun) >= initial - 1e-7:
         raise ValueError("Image-conditioned fitting did not improve agreement with the image evidence.")
     theta = np.asarray(result.x, dtype=np.float64)
+    shared_pose = theta[:5]
+    idx = 5
+    relative_pose = np.zeros(3, dtype=np.float64)
+    if has_pair:
+        relative_pose[1] = theta[idx]
+        relative_pose[2] = theta[idx + 1]
+        idx += 2
     meshes: Dict[str, Any] = {}
     parameters: Dict[str, Dict[str, Any]] = {}
     initial_parameters: Dict[str, Dict[str, Any]] = {}
     projected_boundaries: Dict[str, np.ndarray] = {}
     evidence_masks: Dict[str, np.ndarray] = {}
-    _, final_bone_losses = _objective(theta, projectors, names, regions, modes)
-    idx = 0
+    _, final_bone_losses, joint_details = _objective(
+        theta, projectors, names, regions, modes, features["observed_joint_gap_px"]
+    )
     for name in names:
-        initial_pose = np.asarray(x0[idx : idx + 5], dtype=np.float64)
-        pose = theta[idx : idx + 5]
-        idx += 5
         k = modes[name]
-        initial_coeffs = np.asarray(x0[idx : idx + k], dtype=np.float64)
+        initial_coeffs = np.asarray(initial_theta[idx : idx + k], dtype=np.float64)
         coeffs = theta[idx : idx + k]
         idx += k
-        meshes[name] = projectors[name].mesh(coeffs, pose)
-        projected_boundaries[name] = _boundary(projectors[name].mask(coeffs, pose))
+        bone_relative = relative_pose if name == "tibia" else None
+        meshes[name] = projectors[name].mesh(coeffs, shared_pose, bone_relative)
+        projected_boundaries[name] = _boundary(projectors[name].mask(coeffs, shared_pose, bone_relative))
         evidence_masks[name] = regions[name][0]
         stds = np.sqrt(np.maximum(ssms[name].eigenvalues[:k], 1e-12))
+        effective_translation = shared_pose[:2] + (relative_pose[:2] if name == "tibia" else 0.0)
+        effective_rotation = shared_pose[2:].copy()
         parameters[name] = {
-            "image_translation_fraction": pose[:2].tolist(),
-            "rotation_radians": pose[2:].tolist(),
+            "image_translation_fraction": np.asarray(effective_translation).tolist(),
+            "rotation_radians": effective_rotation.tolist(),
+            "relative_in_plane_rotation_radians": float(relative_pose[2]) if name == "tibia" else 0.0,
+            "shared_knee_pose": shared_pose.tolist(),
+            "relative_tibia_pose": relative_pose.tolist() if name == "tibia" else [0.0, 0.0, 0.0],
             "pca_coefficients_standardized": coeffs.tolist(),
             "pca_coefficients_native": (coeffs * stds).tolist(),
             "initial_objective": float(initial_bone_losses[name]),
@@ -426,17 +514,40 @@ def fit_single_view(
             "num_modes_optimized": k,
         }
         initial_parameters[name] = {
-            "image_translation_fraction": initial_pose[:2].tolist(),
-            "rotation_radians": initial_pose[2:].tolist(),
+            "image_translation_fraction": np.asarray(
+                shared_initial + (relative_initial[:2] if name == "tibia" else 0.0)
+            ).tolist(),
+            "rotation_radians": [0.0, 0.0, 0.0],
+            "relative_in_plane_rotation_radians": 0.0,
+            "shared_knee_pose": [*shared_initial.tolist(), 0.0, 0.0, 0.0],
+            "relative_tibia_pose": relative_initial.tolist() if name == "tibia" else [0.0, 0.0, 0.0],
             "pca_coefficients_standardized": initial_coeffs.tolist(),
             "pca_coefficients_native": (initial_coeffs * stds).tolist(),
             "num_modes_optimized": k,
         }
-    positioning = (
-        _resolve_depth_intersection(meshes)
-        if resolve_intersections
-        else {"status": "not_checked", "verified": False}
-    )
+    # A single AP view cannot identify depth. Keep the paired centroid-derived
+    # estimate intact and report that uncertainty instead of shifting tibia
+    # depth solely to clear an intersection.
+    centroid_delta = None
+    if has_pair:
+        centroid_delta = (
+            np.asarray(ssms["femur"].mean_anatomical_centroid, dtype=np.float64)
+            - np.asarray(ssms["tibia"].mean_anatomical_centroid, dtype=np.float64)
+        ).tolist()
+    positioning = {
+        "status": "estimated_shared_knee_frame",
+        "method": "shared global pose plus image-fitted tibial vertical joint-gap shift and in-plane rotation around paired SSM centroids; lateral translation is shared",
+        "verified": False,
+        "source_coordinate_units": "unknown model-native units",
+        "source_axes_verified": False,
+        "paired_centroid_delta_femur_minus_tibia_native_units": centroid_delta,
+        "shared_knee_pose": shared_pose.tolist(),
+        "tibia_relative_pose": relative_pose.tolist(),
+        "depth": "unobservable from a single AP image; estimated from saved paired centroids",
+        **joint_details,
+    }
+    if resolve_intersections:
+        positioning["collision_check"] = "not applied; preserves estimated paired depth placement"
     overlay = cv2.cvtColor(np.clip(processed.preprocessed * 255.0, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2RGB)
     overlay[features["edges"]] = (255, 235, 50)
     colors = {"femur": (235, 80, 70), "tibia": (70, 145, 245)}
@@ -454,14 +565,16 @@ def fit_single_view(
         image_features={
             "edge_count": features["edge_count"],
             "canny_edge_count": features["canny_edge_count"],
-            "bright_boundary_count": features["bright_boundary_count"],
-            "bright_threshold": features["bright_threshold"],
             "joint_split_row": features["joint_split_row"],
+            "observed_joint_gap_px": features["observed_joint_gap_px"],
             "bbox": features["bbox"],
-            "bone_regions": {name: regions[name][2] for name in names},
-            "bone_evidence_counts": {name: int(np.count_nonzero(regions[name][0])) for name in names},
+            "bone_regions": features["bone_regions"],
+            "bone_evidence_counts": features["bone_evidence_counts"],
             "pixels_per_native_unit": pixels_per_native_unit,
-            "feature_method": "Canny/gradient edges combined with bright-region boundaries; vertical femur/tibia partition is heuristic",
+            "feature_method": "existing preprocessed edge map split at its lowest central row-density valley; not a new segmentation",
+            "shared_pose_parameters": ["tx_fraction", "ty_fraction", "rx_rad", "ry_rad", "rz_rad"],
+            "relative_tibia_parameters": ["dx_fraction", "dy_fraction", "rotation_y_rad"],
+            "optimized_modes_by_bone": modes,
         },
         evidence_masks=evidence_masks,
         optimization_history=optimization_history,
@@ -470,7 +583,7 @@ def fit_single_view(
         warnings=[
             "Single-view uncalibrated arbitrary-unit fit; depth and out-of-plane anatomy are ambiguous.",
             "SSM coefficients are image-conditioned candidates, not patient-specific validated anatomy.",
-            "Femur/tibia evidence uses a vertical image partition; it is a heuristic, not anatomical segmentation.",
-            "A depth shift used to clear detected mesh collision is an unverified visualization estimate.",
+            "Bone-specific evidence uses existing edges divided at a central row-density valley; semantic segmentation is not available in ProcessedXRay.",
+            "Relative femur/tibia placement uses saved mean centroids whose shared axes remain unverified; tibial vertical shift and in-plane rotation are image-estimated from the edge evidence.",
         ],
     )
