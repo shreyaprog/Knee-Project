@@ -6,28 +6,7 @@ A modular Python research prototype for subject-specific 3D femur and tibia reco
 
 ## Local web application
 
-From `C:\Users\Amit Kumar\Documents\Knee project`:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-cd frontend
-npm ci
-cd ..
-.\.venv\Scripts\python.exe main.py serve --host 127.0.0.1 --port 8000
-```
-
-In a second terminal, start the React/Vite client:
-
-```powershell
-cd "C:\Users\Amit Kumar\Documents\Knee project\frontend"
-npm run dev -- --host 127.0.0.1 --port 5173
-```
-
-Open `http://127.0.0.1:5173/`. Experimental uploads run a single-view,
-arbitrary-unit, image-conditioned SSM fit and expose the original image,
-preprocessed image, correspondence overlay, fitting parameters, fitted femur
-and tibia STL files, and individual/combined interactive viewers. The
-femur–tibia relative placement is estimated and not anatomically verified.
+On Windows, use the one-command launcher described in **Start locally on Windows** below. It prepares dependencies and missing local SSM assets, then starts the API and the `web/` frontend.
 
 ---
 
@@ -51,14 +30,15 @@ The repository now includes a React + TypeScript/Vite research dashboard and a F
 
 ### Start locally on Windows
 
-Install Python 3.11 and Node.js (npm), then from PowerShell run:
+Install Python 3.11 and Node.js (npm), then from the repository root in CMD or PowerShell run:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\start_kneevision.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start_kneevision.ps1
 ```
 
-The first run creates `.kneevision-venv`, installs `requirements.txt`, installs the frontend dependencies, starts the local API and Vite development server, and opens `http://127.0.0.1:5173`. To launch the services manually in separate terminals:
+The launcher reuses an active/project Python environment or creates `.kneevision-venv`, installs `requirements.txt` and frontend dependencies, then starts the local API and Vite server and opens `http://127.0.0.1:5173`. To launch the services manually in separate terminals:
+
+If either local SSM file is missing, the launcher finalizes the tracked coordinate-PCA candidate. If the processed coordinate files are missing too, it regenerates them from the registered source dataset at `data/raw/anatomical_variation/`. It does not download the dataset; restore it from its authorized source first. Model recovery can take several minutes and does not repair or modify the source meshes.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -266,6 +246,14 @@ python scripts/train_ssm.py --mesh-dir data/synthetic/meshes --bone femur --outp
 python scripts/train_ssm.py --mesh-dir data/synthetic/meshes --bone tibia --output data/models/tibia_ssm.npz
 ```
 **Outputs:** `data/models/{femur,tibia}_ssm.npz` plus variance plots, PCA mode plots, and correspondence diagnostics in `outputs/visualizations/`.
+
+### 3a. Finalize the cached anatomical coordinate-only SSMs
+The registered anatomical meshes contain subject-specific zero-area triangles. Do not merge nodes or remove faces to bypass the geometry gate. To export the original coordinate/topology datasets and validate the cached PCA candidates:
+```bash
+python scripts/prepare_anatomical_ssm.py --stage coordinate-data
+python scripts/finalize_anatomical_ssm.py
+```
+This preserves the source meshes and their topology. The resulting models are for coordinate-only research; physical X-ray reconstruction remains blocked until the registered coordinate units and axes are verified.
 
 ### 4. Reconstruct 3D Knee Geometry
 **Workflow A (Synthetic Bi-Planar Calibrated Validation):**

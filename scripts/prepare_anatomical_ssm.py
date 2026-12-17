@@ -1,7 +1,9 @@
 """Audit and prepare the DU registered meshes for the existing SSM pipeline.
 
 Run ``--stage audit`` first; ``--stage pilot`` fits five mapped subjects;
-``--stage full`` writes datasets and models (models are never overwritten).
+``--stage coordinate-data`` exports unchanged registered coordinates for
+coordinate-only candidate validation; ``--stage full`` writes datasets and
+models only when the source meshes pass the geometry gate.
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from src.inp_mesh import InpMesh, assert_same_topology, read_inp
 from src.ssm import StatisticalShapeModel
 
 RAW = ROOT / "data/raw/anatomical_variation"
-INP_DIR = RAW / "registered models/INP"
+INP_DIR = RAW / "registered_models/INP"
 META_DIR = RAW / "metadata"
 OUT = ROOT / "data/processed/anatomical_variation"
 REPORT = ROOT / "outputs/reports/anatomical_ssm"
@@ -66,7 +68,12 @@ def validate_bone(bone: str) -> tuple[list[str], list[InpMesh], dict]:
     if len(paths) != 102:
         raise ValueError(f"Expected 102 {bone} files, found {len(paths)}")
     subjects = sorted(paths)
-    meshes = [read_inp(paths[sid]) for sid in subjects]
+    meshes = []
+    print(f"{bone}: reading {len(subjects)} registered meshes...", flush=True)
+    for index, sid in enumerate(subjects, start=1):
+        meshes.append(read_inp(paths[sid]))
+        if index % 10 == 0 or index == len(subjects):
+            print(f"{bone}: read {index}/{len(subjects)} meshes", flush=True)
     ref = meshes[0]
     for sid, mesh in zip(subjects[1:], meshes[1:]):
         assert_same_topology(ref, mesh, f"{bone}/{sid}")
@@ -75,7 +82,7 @@ def validate_bone(bone: str) -> tuple[list[str], list[InpMesh], dict]:
     # Connectivity is shared, so manifold/winding checks need only one mesh.
     ref_tm = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
     watertight_topology = bool(ref_tm.is_watertight)
-    for mesh in meshes:
+    for index, mesh in enumerate(meshes, start=1):
         v, f = surface(mesh)
         tri = v[f]
         tri_areas = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1) * 0.5
@@ -85,6 +92,8 @@ def validate_bone(bone: str) -> tuple[list[str], list[InpMesh], dict]:
         bounds.append(np.vstack((v.min(axis=0), v.max(axis=0))).tolist())
         if not np.all(np.isfinite(v)):
             raise ValueError(f"{bone}: non-finite surface coordinate")
+        if index % 10 == 0 or index == len(meshes):
+            print(f"{bone}: checked geometry for {index}/{len(meshes)} meshes", flush=True)
     areas_np = np.asarray(areas)
     median = float(np.median(areas_np))
     mad = float(np.median(np.abs(areas_np - median)))
@@ -124,8 +133,7 @@ def metadata_mapping(subjects: list[str]) -> dict:
 
 def write_datasets(bone: str, subjects: list[str], meshes: list[InpMesh], mapping: dict) -> None:
     ref = meshes[0]
-    verts, faces = surface(ref)
-    shapes = np.stack([surface(m)[0] for m in meshes])
+    _, faces = surface(ref)
     OUT.mkdir(parents=True, exist_ok=True)
     # Surface vertices are selectable from coordinates_all_nodes using the
     # saved surface_node_indices; no duplicate 102xNx3 coordinate block.
@@ -141,6 +149,7 @@ def write_datasets(bone: str, subjects: list[str], meshes: list[InpMesh], mappin
 
 def fit(bone: str, subjects: list[str], meshes: list[InpMesh], limit: int | None, outpath: Path | None) -> dict:
     selected = list(range(len(subjects))) if limit is None else np.linspace(0, len(subjects)-1, limit, dtype=int).tolist()
+    print(f"{bone}: preparing {len(selected)} shapes for GPA/PCA...", flush=True)
     shapes = np.stack([surface(meshes[i])[0] for i in selected])
     _, faces = surface(meshes[0])
     reference = trimesh.Trimesh(vertices=shapes[0], faces=faces, process=False)
@@ -152,6 +161,7 @@ def fit(bone: str, subjects: list[str], meshes: list[InpMesh], limit: int | None
         bone, shapes, reference, gpa_normalize_scale=False, variance_threshold=None,
         training_metadata=meta,
         coordinate_system={"name": "DU registered coordinate frame", "units": "unknown", "axes": "unverified"})
+    print(f"{bone}: GPA/PCA finished after {gpa.iterations} iterations; calculating reconstruction errors...", flush=True)
     # Save the source-to-GPA map, including the per-subject centering operation.
     # The transform is diagnostic/coordinate metadata; physical axes and units
     # remain unverified and no paired-frame claim is inferred from these maps.
@@ -171,9 +181,11 @@ def fit(bone: str, subjects: list[str], meshes: list[InpMesh], limit: int | None
     k95 = int(np.searchsorted(ssm.cumulative_variance_ratio, .95) + 1)
     used = min(k95, ssm.num_modes)
     errors = []
-    for shape in shapes:
+    for index, shape in enumerate(shapes, start=1):
         weights, rebuilt = ssm.project(shape, n_modes=used, align_rigidly=True)
         errors.append(float(np.sqrt(np.mean(np.sum((rebuilt-shape)**2, axis=1)))))
+        if index % 10 == 0 or index == len(shapes):
+            print(f"{bone}: evaluated {index}/{len(shapes)} reconstruction errors", flush=True)
     details = {"bone": bone, "n": len(selected), "gpa_iterations": gpa.iterations,
                "gpa_converged": gpa.converged, "num_modes": ssm.num_modes, "k95": used,
                "cum_variance_k95": float(ssm.cumulative_variance_ratio[used-1]),
@@ -189,6 +201,7 @@ def fit(bone: str, subjects: list[str], meshes: list[InpMesh], limit: int | None
         if outpath.exists():
             raise FileExistsError(f"Refusing to overwrite existing SSM: {outpath}")
         ssm.save(outpath)
+        print(f"{bone}: saved SSM to {outpath}; rendering diagnostics...", flush=True)
         from src.visualization import plot_pca_mode_variations, plot_ssm_variance, render_3d_meshes
         viz = ROOT / "outputs/visualizations/anatomical_ssm"
         viz.mkdir(parents=True, exist_ok=True)
@@ -196,12 +209,13 @@ def fit(bone: str, subjects: list[str], meshes: list[InpMesh], limit: int | None
         plot_pca_mode_variations(ssm, viz / f"{bone}_modes.png", max_modes=min(3, ssm.num_modes))
         render_3d_meshes([(ssm.get_mean_mesh(), "tan", 1.0, f"Mean {bone}")],
                          output_path=viz / f"{bone}_mean.png", title=f"Mean {bone.capitalize()} (native units)")
+        print(f"{bone}: diagnostics complete", flush=True)
     return details
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--stage", choices=["audit", "pilot", "full"], required=True)
+    parser.add_argument("--stage", choices=["audit", "pilot", "coordinate-data", "full"], required=True)
     args = parser.parse_args()
     REPORT.mkdir(parents=True, exist_ok=True)
     if args.stage == "full":
@@ -240,15 +254,24 @@ def main() -> None:
             f"Femur-only={sorted(set(femur_ids) - set(tibia_ids))}; "
             f"tibia-only={sorted(set(tibia_ids) - set(femur_ids))}"
         )
-    (REPORT / "correspondence_validation.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    if args.stage in ("audit", "full"):
+        (REPORT / "correspondence_validation.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     if args.stage == "full" and any(r["zero_area_triangle_fraction_all_subjects"] > 0 for r in results.values()):
         raise ValueError("Geometric validity gate failed: zero-area surface triangles detected; refusing to write final SSMs")
     if args.stage == "audit":
         print(json.dumps(results, indent=2))
         return
+    if args.stage == "coordinate-data":
+        map_all = metadata_mapping(data["femur"][0])
+        for bone, (subjects, meshes, mapping) in data.items():
+            print(f"{bone}: regenerating processed coordinates from original meshes without geometry repair...", flush=True)
+            write_datasets(bone, subjects, meshes, map_all)
+        print("Coordinate datasets exported; no SSMs were fitted.", flush=True)
+        return
     if args.stage == "full":
         map_all = metadata_mapping(data["femur"][0])
         for bone, (subjects, meshes, mapping) in data.items():
+            print(f"{bone}: writing processed shape dataset...", flush=True)
             write_datasets(bone, subjects, meshes, map_all)
             model = MODELS / f"{bone}_ssm.npz"
             results[bone]["pca"] = fit(bone, subjects, meshes, None, model)
@@ -282,6 +305,7 @@ def main() -> None:
             "Previously audited X-ray collection findings (3,300 valid PNGs, duplicated content across expert directories, and 11 exact image matches with Normal versus Doubtful annotation disagreement) are documented for later adjudication; this phase does not alter X-ray labels or files. "
             "OAI data are not integrated or decompressed.\n",
             encoding="utf-8")
+        print("Full anatomical SSM generation complete.", flush=True)
     print(json.dumps(results, indent=2))
 
 

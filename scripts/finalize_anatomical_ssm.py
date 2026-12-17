@@ -36,8 +36,10 @@ def finalize_bone(bone: str) -> dict:
         raise FileNotFoundError(candidate_path)
     if output_path.exists():
         raise FileExistsError(f"Refusing to overwrite model: {output_path}")
+    print(f"{bone}: loading cached coordinate-PCA candidate...", flush=True)
     model = StatisticalShapeModel.load(candidate_path, expected_bone=bone)
     dataset_path = PROCESSED / f"{bone}_registered_shapes.npz"
+    print(f"{bone}: loading processed source coordinates...", flush=True)
     with np.load(dataset_path, allow_pickle=False) as ds:
         subject_ids = [str(x) for x in ds["subject_ids"]]
         all_node_ids = ds["node_ids"].astype(np.int64, copy=True)
@@ -79,11 +81,14 @@ def finalize_bone(bone: str) -> dict:
 
     # Reproject all 102 registered coordinate shapes with the existing SSM API.
     errors = []
-    for shape in shapes:
+    print(f"{bone}: validating reconstructions for {len(shapes)} subjects...", flush=True)
+    for index, shape in enumerate(shapes, start=1):
         _, reconstructed = model.project(shape, n_modes=model.num_modes, align_rigidly=True)
         if not np.isfinite(reconstructed).all():
             raise ValueError(f"{bone}: non-finite training reconstruction")
         errors.append(rms_vertex_error(shape, reconstructed))
+        if index % 10 == 0 or index == len(shapes):
+            print(f"{bone}: validated {index}/{len(shapes)} reconstructions", flush=True)
     errors = np.asarray(errors, dtype=np.float64)
 
     mean_mesh = model.get_mean_mesh()
@@ -151,12 +156,14 @@ def finalize_bone(bone: str) -> dict:
         "all_subject_coordinates_path": str(dataset_path.relative_to(ROOT)).replace("\\", "/"),
         "unused_nodes_preserved_in_external_dataset": True
     }))
+    print(f"{bone}: writing validated coordinate-only model to {output_path}...", flush=True)
     np.savez_compressed(output_path, **arrays)
 
     # Existing model loader must ignore provenance/topology extensions safely.
     loaded = StatisticalShapeModel.load(output_path, expected_bone=bone)
     if loaded.num_modes != model.num_modes or not np.array_equal(loaded.reference_faces, faces):
         raise ValueError(f"{bone}: final model failed loader/topology round-trip")
+    print(f"{bone}: model validation passed; physical X-ray projection remains blocked.", flush=True)
     return {
         "bone": bone, "path": str(output_path.relative_to(ROOT)).replace("\\", "/"),
         "num_subjects": len(subject_ids), "num_vertices": loaded.num_vertices,
@@ -173,11 +180,28 @@ def finalize_bone(bone: str) -> dict:
 
 
 def main() -> None:
-    existing = [str(MODELS / f"{b}_ssm.npz") for b in ("femur", "tibia") if (MODELS / f"{b}_ssm.npz").exists()]
-    if existing:
-        raise FileExistsError(f"Refusing to overwrite final model path(s): {existing}")
-    results = {bone: finalize_bone(bone) for bone in ("femur", "tibia")}
+    print("Finalizing cached coordinate-only SSM candidates; source meshes will not be modified.", flush=True)
+    results = {}
+    for bone in ("femur", "tibia"):
+        output_path = MODELS / f"{bone}_ssm.npz"
+        if output_path.exists():
+            model = StatisticalShapeModel.load(output_path, expected_bone=bone)
+            print(f"{bone}: existing model is valid; leaving it unchanged.", flush=True)
+            results[bone] = {
+                "bone": bone,
+                "path": str(output_path.relative_to(ROOT)).replace("\\", "/"),
+                "num_vertices": model.num_vertices,
+                "num_faces": len(model.reference_faces),
+                "num_modes": model.num_modes,
+                "explained_variance_retained": float(model.cumulative_variance_ratio[-1]),
+                "coordinate_system": model.coordinate_system,
+                "physical_projection_ready": model.has_verified_physical_frame,
+                "reused_existing_model": True,
+            }
+        else:
+            results[bone] = finalize_bone(bone)
     (REPORT / "final_model_validation.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print("Both coordinate-only models finalized. Physical X-ray reconstruction is not enabled.", flush=True)
     print(json.dumps(results, indent=2))
 
 

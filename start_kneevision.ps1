@@ -17,6 +17,49 @@ if ($env:VIRTUAL_ENV -and (Test-Path (Join-Path $env:VIRTUAL_ENV 'Scripts\python
 if (-not (Test-Path $pythonExe)) { throw 'Could not create the KneeVision Python environment.' }
 & $pythonExe -m pip install -r (Join-Path $root 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed. Check the pip error above.' }
+$bones = @('femur', 'tibia')
+$missingBones = @()
+foreach ($bone in $bones) {
+    if (-not (Test-Path (Join-Path $root "data\models\${bone}_ssm.npz"))) {
+        $missingBones += $bone
+    }
+}
+if ($missingBones.Count -gt 0) {
+    foreach ($bone in $missingBones) {
+        $candidate = Join-Path $root "outputs\reports\anatomical_ssm\provisional_models\${bone}_ssm_candidate.npz"
+        if (-not (Test-Path $candidate)) {
+            throw "Cannot restore the $bone SSM: cached candidate is missing at $candidate."
+        }
+    }
+    $processedFiles = @(
+        (Join-Path $root 'data\processed\anatomical_variation\femur_registered_shapes.npz'),
+        (Join-Path $root 'data\processed\anatomical_variation\femur_subject_metadata.json'),
+        (Join-Path $root 'data\processed\anatomical_variation\tibia_registered_shapes.npz'),
+        (Join-Path $root 'data\processed\anatomical_variation\tibia_subject_metadata.json')
+    )
+    $missingProcessed = @($processedFiles | Where-Object { -not (Test-Path $_) })
+    if ($missingProcessed.Count -gt 0) {
+        $inpDir = Join-Path $root 'data\raw\anatomical_variation\registered_models\INP'
+        $metadataDir = Join-Path $root 'data\raw\anatomical_variation\metadata'
+        if (-not (Test-Path $inpDir) -or -not (Test-Path $metadataDir)) {
+            throw "SSM files are missing and the registered anatomical dataset is not present. Restore the authorized dataset under data\raw\anatomical_variation, then rerun this script."
+        }
+        Write-Host 'Regenerating processed coordinate datasets from the restored source meshes. This can take several minutes.'
+        & $pythonExe (Join-Path $root 'scripts\prepare_anatomical_ssm.py') --stage coordinate-data
+        if ($LASTEXITCODE -ne 0) { throw 'Coordinate dataset generation failed. Review the error above.' }
+    }
+    Write-Host 'Restoring missing coordinate-only SSM files from the cached candidates.'
+    & $pythonExe (Join-Path $root 'scripts\finalize_anatomical_ssm.py')
+    if ($LASTEXITCODE -ne 0) { throw 'SSM restoration failed. Review the error above.' }
+    foreach ($bone in $bones) {
+        if (-not (Test-Path (Join-Path $root "data\models\${bone}_ssm.npz"))) {
+            throw "SSM restoration completed without creating data\models\${bone}_ssm.npz."
+        }
+    }
+    Write-Host 'SSM files are available. Physical X-ray reconstruction still requires verified coordinates and camera calibration.'
+} else {
+    Write-Host 'Both local SSM files are present.'
+}
 $npm = Get-Command npm.cmd -ErrorAction SilentlyContinue
 if (-not $npm) { throw 'Node.js and npm are required for the frontend.' }
 if (-not (Test-Path (Join-Path $root 'web\node_modules'))) {
